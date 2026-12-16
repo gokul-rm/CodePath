@@ -31,8 +31,10 @@ public class CoachController {
         var user=users.find(principal.getName());
         var saved=sync.current(user.getId());
         if(!StudySync.same(saved,input.leetcodeUsername()))throw new ResponseStatusException(CONFLICT,"Reconnect your profile.");
-        if(clock.millis()-saved.checkedAt()<20000)return saved;
+
         boolean tracking=saved.visits().values().stream().anyMatch(v->v.day().equals(java.time.LocalDate.now(clock).toString()));
+        boolean newVisit=saved.visits().values().stream().anyMatch(v->v.started()>=saved.checkedAt());
+        if(!newVisit && clock.millis()-saved.checkedAt()<(tracking?3000:20000))return saved;
         return sync.apply(user,provider.fetch(saved.handle(),false,tracking),null,false);
     }
     @PostMapping("/open")

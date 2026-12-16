@@ -50,7 +50,10 @@ public class PublicProgress {
             if(at<100000000000L)at*=1000;
             if(!slug.matches("[a-z0-9-]{1,180}")||at<1000000000000L||at>now)continue;
             String status=row.path("statusDisplay").asText("").trim().toLowerCase(Locale.ROOT);
-            boolean ok=status.equals("accepted")||status.equals("ac")||(acceptedList&&status.isBlank());
+            if(row.path("isPending").asBoolean(false))continue;
+            boolean validCode=!row.hasNonNull("statusCode")||row.path("statusCode").asInt(-1)==10;
+            boolean unmarked=!row.hasNonNull("status")||Set.of("10","ac","accepted").contains(row.path("status").asText().toLowerCase(Locale.ROOT));
+            boolean ok=validCode&&(status.equals("accepted")||status.equals("ac")||(acceptedList&&status.isBlank()&&unmarked));
             if(!ok&&!Set.of("wrong answer","time limit exceeded","runtime error","memory limit exceeded","compile error","output limit exceeded").contains(status))continue;
             result.add(new Event(slug,row.path("title").asText(slug),at,ok,slug+"@"+at+":"+ok));
         }
@@ -68,26 +71,33 @@ public class PublicProgress {
         }
         return values;
     }
+    private JsonNode forHandle(JsonNode body,String handle) {
+        if(body==null||body.hasNonNull("error")||body.path("errors").size()>0)return null;
+        for(String field:List.of("username","user_name")){
+            if(body.hasNonNull(field)&&!body.path(field).asText().equalsIgnoreCase(handle))return null;
+        }
+        return body;
+    }
     public Snapshot fetch(String handle,boolean full) {return fetch(handle,full,false);}
     public Snapshot fetch(String handle,boolean full,boolean tracking) {
-        JsonNode profile=read(PROFILE+handle);
+        JsonNode profile=forHandle(read(PROFILE+handle),handle);
         Stats stats=counts(profile);
         var events=new ArrayList<>(parseEvents(profile,false,clock.millis()));
         String provider="LeetCode Stats";
         if(stats==null){
-            profile=read(ALFA+handle+"/solved");
+            profile=forHandle(read(ALFA+handle+"/solved"),handle);
             stats=counts(profile); provider="Alfa";
-            if(stats==null)throw new ResponseStatusException(BAD_GATEWAY,"No public profile returned. Check the username or retry when the provider is available.");
+
         }
-        if(profile.hasNonNull("username")&&!profile.path("username").asText().equalsIgnoreCase(handle))
-            throw new ResponseStatusException(BAD_GATEWAY,"The profile response belongs to a different username.");
         if(full||tracking||events.isEmpty()){
-            var ac=read(ALFA+handle+"/acSubmission");
+            var ac=forHandle(read(ALFA+handle+"/acSubmission"),handle);
             events.addAll(parseEvents(ac,true,clock.millis()));
             if(ac!=null&&!provider.equals("Alfa"))provider+=" + Alfa";
         }
+        if(stats==null && (full||events.isEmpty()))
+            throw new ResponseStatusException(BAD_GATEWAY,"No public profile returned. Check the username or retry later.");
         if(!full&&events.isEmpty()&&stats.total()>0)
             throw new ResponseStatusException(BAD_GATEWAY,"No recent submission feed returned. Progress is still pending.");
-        return new Snapshot(handle,stats,events,full?tags(read(ALFA+handle+"/skill")):Map.of(),provider);
+        return new Snapshot(handle,stats,events,full?tags(forHandle(read(ALFA+handle+"/skill"),handle)):Map.of(),provider);
     }
 }

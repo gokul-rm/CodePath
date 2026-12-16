@@ -39,8 +39,11 @@ class ApiTest {
         var started=mvc.perform(req).andExpect(status().isOk()).andExpect(jsonPath("$.baseline[0]").value("old"))
             .andReturn().getResponse().getContentAsString();
         mvc.perform(req).andExpect(status().isOk()).andExpect(content().json(started));
+        var fresh=new Event("coin-change","Coin Change",System.currentTimeMillis(),true,"fresh");
+        when(provider.fetch("learner",false,true)).thenReturn(new Snapshot("learner",history.counts(),List.of(fresh),Map.of(),"test"));
         mvc.perform(post("/api/leetcode/sync").header("Authorization",token).contentType("application/json")
             .content("{\"leetcodeUsername\":\"learner\"}")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.events[0].key").value("fresh"))
             .andExpect(jsonPath("$.visits['coin-change'].slug").value("coin-change"));
         mvc.perform(get("/api/workspace").header("Authorization",token)).andExpect(status().isOk())
             .andExpect(jsonPath("$.user.company").value("Zoho")).andExpect(jsonPath("$.feed.handle").value("learner"));

@@ -1,5 +1,17 @@
 # CodePath · LeetCode interview preparation
 
+CodePath builds a daily practice set around a LeetCode profile and target company. Return from a problem to verify a fresh acceptance, review your elapsed time and see which topic to practise next.
+
+## Choose your version
+
+| Version | How to open it | Verification and review |
+| --- | --- | --- |
+| Browser extension | [Load the extension folder](docs/06-AUTO-REVIEW.md) and open CodePath from the toolbar | Public activity and optional automatic analysis of your own signed-in submissions |
+| Standalone | Download CodePath-Prep.html and open it in a browser | Public activity and local analysis of pasted code |
+| React and Spring Boot | Follow the setup below | Public activity with a MySQL study journal and local analysis of pasted code |
+
+For **automatic source review**, enable **Auto-review** on the extension dashboard. It checks your signed-in account, reads matching accepted code when available and estimates time and space locally. The dashboard always distinguishes estimates from LeetCode's measured runtime and memory. It never publishes your solutions. See the [walkthrough, privacy notes and rebuild steps](docs/06-AUTO-REVIEW.md).
+
 ## Appearance
 
 CodePath starts in dark mode. Use the sun or moon in the header to change the theme. The browser remembers your choice when local storage is available. On Profile analysis, select a topic or use Practise now to open a daily set. Switch between Most solved and Priority to compare your most practised topics with topics relevant to your target company. The sync indicator opens the latest connection details.
@@ -22,7 +34,7 @@ The browser edition uses local storage. Changing browsers, clearing storage or m
 
 An earlier acceptance makes a problem eligible for review. The two public data providers expose limited recent activity, so a missing problem is labelled **Not seen in history**. The app reserves **Unsolved in import** for explicit problem statuses in your own file. Recent public acceptances take precedence. The lists for 28 companies are curated snapshots of community reports. Each list links to its source and can change over time.
 
-With CodePath visible, it checks a pending problem after a short delay and about every 45 to 55 seconds thereafter for up to two hours. It also checks when you return and periodically while idle. Provider failures slow retries. **Refresh** requests a new check. A private profile, cached results or submissions outside the public window can leave progress pending. Verification means that activity appeared on a given public handle. It does not prove who owns the account.
+CodePath checks on return and retries pending activity while visible for up to two hours. It also checks after a reconnect and periodically while idle. Provider failures slow retries. A private profile, cached results or submissions outside the public window can leave progress pending. Public verification establishes activity on a handle. The extension separately checks the signed-in account before reviewing private code.
 
 See [How LeetCode practice works](docs/05-LEETCODE.md) for the algorithm, data flow, limitations and a worked example.
 

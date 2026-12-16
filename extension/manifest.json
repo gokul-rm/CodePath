@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "CodePath - Local solution review",
+  "version": "1.1.0",
+  "description": "Practice dashboard with optional signed-in review of your own accepted LeetCode submissions.",
+  "action": { "default_title": "Open CodePath" },
+  "background": { "service_worker": "open.js" },
+  "host_permissions": ["https://leetcode.com/*","https://alfa-leetcode-api.onrender.com/*","https://leetcode-api-faisalshohag.vercel.app/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self' https://leetcode.com https://alfa-leetcode-api.onrender.com https://leetcode-api-faisalshohag.vercel.app"
+  }
+}

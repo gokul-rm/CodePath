@@ -46,6 +46,11 @@ export function events(obj, acOnly = false, now = Date.now()) {
       obj?.recentAcSubmissionList,
     ].find(Array.isArray) || []
   return rows.flatMap((row) => {
+    if (
+      row?.isPending ||
+      (row?.statusCode != null && Number(row.statusCode) !== 10 && !row?.statusDisplay)
+    )
+      return []
     const slug = row?.titleSlug
     if (!/^[a-z0-9-]{1,180}$/.test(slug || '')) return []
     let at = Number(row.timestamp)
@@ -54,7 +59,13 @@ export function events(obj, acOnly = false, now = Date.now()) {
     const status = String(row.statusDisplay || '')
       .trim()
       .toLowerCase()
-    const ok = ['accepted', 'ac'].includes(status) || (acOnly && !status)
+    const ok =
+      (row.statusCode == null || Number(row.statusCode) === 10) &&
+      (['accepted', 'ac'].includes(status) ||
+        (acOnly &&
+          !status &&
+          (row.status == null ||
+            ['10', 'ac', 'accepted'].includes(String(row.status).toLowerCase()))))
     if (
       !ok &&
       ![
@@ -67,7 +78,17 @@ export function events(obj, acOnly = false, now = Date.now()) {
       ].includes(status)
     )
       return []
-    return [{ slug, title: row.title || slug, at, ok, key: slug + '@' + at + ':' + ok }]
+    const id = String(row.id ?? row.submissionId ?? '')
+    return [
+      {
+        slug,
+        title: String(row.title || slug).slice(0, 180),
+        at,
+        ok,
+        ...(/^[0-9]{1,16}$/.test(id) ? { id } : {}),
+        key: slug + '@' + at + ':' + ok,
+      },
+    ]
   })
 }
 function parseSkills(obj) {
@@ -82,7 +103,13 @@ function parseSkills(obj) {
   return tags
 }
 function compatible(body, handle) {
-  if (!body || body.error || body.errors?.length) return null
+  if (
+    !body ||
+    body.error ||
+    body.errors?.length ||
+    (body.message && !body.totalSolved && !body.solvedProblem && !body.submission)
+  )
+    return null
   const owner = body.username || body.user_name
   return !owner || String(owner).toLowerCase() === handle.toLowerCase() ? body : null
 }
@@ -90,10 +117,11 @@ export async function publicProfile(handle, old, watching = false) {
   if (!/^[a-zA-Z0-9_-]{1,40}$/.test(handle)) throw Error('Enter a valid public username.')
   if (old?.handle && old.handle.toLowerCase() !== handle.toLowerCase()) old = null
   const full = !old?.checkedAt || !old?.counts
+  const checkSkills = full || Date.now() - (old?.skillsCheckedAt || 0) > 86400000
   const root = alfa + handle
   const summaryRequest = request(stats + handle)
   const acRequest = full || watching ? request(root + '/acSubmission') : null
-  const skillRequest = full ? request(root + '/skill') : null
+  const skillRequest = checkSkills ? request(root + '/skill') : null
   const summaryResult = await summaryRequest
   const summary = compatible(summaryResult.data, handle)
   const primary = counts(summary)
@@ -131,6 +159,8 @@ export async function publicProfile(handle, old, watching = false) {
     counts: current || old?.counts || null,
     countsSaved: !current,
     events: [...merged.values()].sort((a, b) => b.at - a.at).slice(0, 20000),
+    zone: old?.zone,
+    skillsCheckedAt: checkSkills ? Date.now() : old?.skillsCheckedAt || 0,
     skills: { ...(old?.skills || {}), ...skills },
     provider: providers.join(' + '),
     checkedAt: Date.now(),

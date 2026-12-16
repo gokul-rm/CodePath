@@ -1,5 +1,7 @@
 # From a LeetCode username to a verified daily set
 
+For the optional signed-in extension, see [Solution review](06-AUTO-REVIEW.md). This chapter covers public verification.
+
 ## Start with the question
 
 A learner solved Coin Change two weeks ago. Today they open it again to revise. The total number of distinct solved questions can stay the same after another successful submission. How would you detect the revision?

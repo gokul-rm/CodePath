@@ -51,13 +51,15 @@ public class StudySync {
         List<Event> sorted=events.values().stream().sorted(Comparator.comparingLong(Event::at).reversed()).limit(20000).toList();
         var skills=keep&&snapshot.skills().isEmpty()?old.skills():snapshot.skills();
         var visits=keep?old.visits():new HashMap<String,Visit>();
-        var fresh=new Feed(snapshot.handle(),snapshot.counts(),sorted,skills,clock.millis(),snapshot.provider(),clock.getZone().getId(),visits);
+        var counts=snapshot.counts()!=null?snapshot.counts():old.counts();
+        String provider=snapshot.counts()==null?"Activity only":snapshot.provider();
+        var fresh=new Feed(snapshot.handle(),counts,sorted,skills,clock.millis(),provider,clock.getZone().getId(),visits);
         var user=users.findById(owner.getId()).orElseThrow();
         if(connecting&&company!=null)user.setCompany(company);
         var p=profiles.findByUserId(owner.getId()).orElseGet(LeetCodeProfile::new);
         p.setUser(user); p.setLeetcodeUsername(fresh.handle()); p.setSynced(clock.instant());
-        p.setTotalSolved(snapshot.counts().total());p.setEasySolved(snapshot.counts().easy());
-        p.setMediumSolved(snapshot.counts().medium());p.setHardSolved(snapshot.counts().hard());
+        p.setTotalSolved(counts.total());p.setEasySolved(counts.easy());
+        p.setMediumSolved(counts.medium());p.setHardSolved(counts.hard());
         profiles.save(p);
         return write(row,fresh);
     }

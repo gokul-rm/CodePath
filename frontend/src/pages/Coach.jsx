@@ -1,3 +1,4 @@
+import { SubmissionReview, localTime } from '../components/SubmissionReview.jsx'
 import React, { useRef, useState } from 'react'
 import {
   CodeXml,
@@ -200,8 +201,8 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
             )}
           </button>
           <small>
-            We send your public username to LeetCode Stats and Alfa. No LeetCode password or cookies
-            are needed. Activity can be delayed.
+            We send your public username to LeetCode Stats and Alfa. Public activity can be delayed.{' '}
+            {c.extension && 'Optional Auto-review uses your existing LeetCode sign-in.'}
           </small>
           <button
             className="bypass"
@@ -322,7 +323,11 @@ function SyncStatus({ coach: c, profile = false }) {
           <Clock3 size={17} />
           <span>
             {c.pending.length} awaiting acceptance.{' '}
-            {c.watched ? 'Checks resume when you return to CodePath.' : 'Check again with Refresh.'}{' '}
+            {c.syncing
+              ? 'Checking your submissions now.'
+              : c.issue
+                ? 'Live check delayed. Retrying automatically.'
+                : 'CodePath checks again when you return.'}{' '}
             Only new acceptances today count.
           </span>
         </div>
@@ -338,6 +343,9 @@ function Question({ q, coach: c, plan = false }) {
     pending = v?.day === c.day && !done
   const known = c.ev.solved.has(q.slug),
     unseen = c.ev.unsolved.has(q.slug)
+  const lastTry =
+    pending &&
+    c.ev.events.find((e) => e.slug === q.slug && !e.ok && e.at > v.started && e.at <= c.now)
   const company = c.ev.reported.some((p) => p.slug === q.slug)
   const type = plan ? q.type : known ? 'review' : unseen ? 'unsolved' : 'candidate'
   const label = done
@@ -383,6 +391,13 @@ function Question({ q, coach: c, plan = false }) {
             </>
           )}
         </small>
+        {done ? (
+          <small>Accepted at {localTime(done.at, c.feed?.zone)}</small>
+        ) : lastTry ? (
+          <small className="reviewHint">
+            Attempt at {localTime(lastTry.at, c.feed?.zone)} was not accepted.
+          </small>
+        ) : null}
       </div>
       <div className="qActions">
         {done ? (
@@ -587,6 +602,7 @@ export function CoachHome({ coach: c, go }) {
               </small>
             </div>
           </section>
+          <SubmissionReview coach={c} />
           <section className="panel more">
             <h2>History coverage</h2>
             <p>
@@ -809,7 +825,7 @@ export function ProfileReview({ coach: c, go }) {
   const all = c.ev.events.length
     ? c.ev.events.map((e) => ({ ...e, day: dateKey(e.at, c.feed?.zone) }))
     : (c.feed?.archived || []).map((e) => ({ ...e, ok: true }))
-  const recent = [...new Map(all.map((e) => [e.slug + e.day + e.ok, e])).values()]
+  const recent = all
   return (
     <div className="stack coach profilePage">
       <SyncStatus coach={c} profile />
@@ -848,6 +864,7 @@ export function ProfileReview({ coach: c, go }) {
       <div className="profileStats lowerStats">
         <TopicsPanel coach={c} go={go} full />
         <div className="stack">
+          <SubmissionReview coach={c} />
           <section className="panel activityList">
             <div className="between">
               <h2>Recent submissions</h2>
@@ -855,7 +872,7 @@ export function ProfileReview({ coach: c, go }) {
             </div>
             {recent.slice(0, limit).map((e) => (
               <a
-                key={e.slug + e.day + e.ok}
+                key={e.key || e.slug + e.day + e.ok}
                 href={URLof(e)}
                 target="_blank"
                 rel="noreferrer"
@@ -871,7 +888,9 @@ export function ProfileReview({ coach: c, go }) {
                   <Clock3 className="notAc" aria-label="Not accepted" />
                 )}
                 <span>{e.title}</span>
-                <small>{nice(e.day)}</small>
+                <small>
+                  {e.at && e.day === c.day ? localTime(e.at, c.feed?.zone) : nice(e.day)}
+                </small>
               </a>
             ))}
             {!recent.length && <p>No recent submissions available.</p>}

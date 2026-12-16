@@ -1,3 +1,4 @@
+import { extension, signedActivity, mergeActivities, observeReturn } from '../services/ownReview.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   begin,
@@ -55,6 +56,24 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     locked = useRef(false),
     nextSync = useRef(0),
     failed = useRef(0)
+  const [privateCheck, enablePrivate] = useState(
+    () => extension && read(base + '.autoReview') === true,
+  )
+  const [reviewMessage, reviewStatus] = useState('')
+  const checkingAt = useRef(0),
+    queued = useRef(false),
+    retry = useRef(0),
+    opened = useRef(false)
+  const accountRef = useRef(handle)
+  accountRef.current = handle
+  function autoReview(enabled) {
+    enablePrivate(enabled)
+    reviewStatus('')
+    store(base + '.autoReview', enabled)
+    nextSync.current = 0
+    retry.current = 0
+    if (enabled) checkingAt.current = 0
+  }
   const zone = feed?.zone
   const day = dateKey(now, zone)
   const company = companyValid(target) ? target : ''
@@ -151,6 +170,9 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     select('')
   }
   function apply(next, companyName, username, file) {
+    checkingAt.current = 0
+    opened.current = false
+    reviewStatus('')
     name(username)
     setFeed(next)
     track(offline && keyFor(username) === keyFor(handle) ? visits : next?.visits || {})
@@ -212,31 +234,104 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     replan((x) => x + 1)
     notify('History added to this browser')
   }
-  async function sync(force = false) {
-    if (
-      !linked ||
-      locked.current ||
-      document.hidden ||
-      setup ||
-      (!force && Date.now() < nextSync.current)
+  const todayVisits = Object.values(visits).filter((v) => v.day === day)
+  const needsReview =
+    privateCheck &&
+    todayVisits.some(
+      (v) =>
+        verified[v.slug] &&
+        !feed?.events?.find((e) => e.ok && e.slug === v.slug && e.at > v.started)?.review,
     )
+  async function sync(force = false, returning = false) {
+    if (!linked || document.hidden || setup) return
+    if (locked.current) {
+      if (returning && (opened.current || Date.now() - checkingAt.current > 1500))
+        queued.current = true
       return
-    if (force && feed && Date.now() - feed.checkedAt < 20000) {
-      notify('Checked recently. Automatic checks will continue.')
+    }
+    const time = Date.now()
+    if (!force && !returning && time < nextSync.current) return
+    if (!opened.current && time - checkingAt.current < 3000) {
+      if (force) notify('Checked just now')
       return
     }
     locked.current = true
+    checkingAt.current = time
+    opened.current = false
     setSync(true)
+    let incomplete = false
     try {
-      const response = offline
-        ? await publicProfile(handle, feed, pending.length > 0)
-        : await api('POST', '/leetcode/sync', { leetcodeUsername: handle })
-      if (keyFor(response.handle) !== keyFor(handle))
+      const personal =
+        privateCheck &&
+        (retry.current === 0 ||
+          returning ||
+          force ||
+          pending.length ||
+          needsReview ||
+          !feed?.counts)
+      const privateResult = personal
+        ? await signedActivity({ handle, visits, day, zone, previous: feed?.events }).catch(
+            (error) => ({ error }),
+          )
+        : null
+      const direct =
+        privateResult?.totals && (privateResult.events?.length || privateResult.totals.total === 0)
+      const result = direct
+        ? {
+            value: {
+              ...feed,
+              handle,
+              counts: privateResult.totals,
+              events: privateResult.events,
+              checkedAt: Date.now(),
+              savedOn: null,
+              countsSaved: false,
+              provider: 'LeetCode',
+            },
+          }
+        : await (
+            offline
+              ? publicProfile(handle, feed, todayVisits.length > 0)
+              : api('POST', '/leetcode/sync', { leetcodeUsername: handle })
+          ).then(
+            (value) => ({ value }),
+            (error) => ({ error }),
+          )
+      if (accountRef.current !== handle) return
+      const own = privateResult?.rows || []
+      if (privateResult && needsReview && !pending.length) retry.current++
+      if (privateResult)
+        reviewStatus(
+          privateResult.error?.message ||
+            (own.length && !own.some((e) => e.review)
+              ? 'Accepted submission found. Its source is unavailable.'
+              : ''),
+        )
+      if (result.error && !own.length) throw result.error
+      const updated = result.value || {
+        ...feed,
+        handle,
+        checkedAt: Date.now(),
+        countsSaved: true,
+        provider: 'LeetCode',
+      }
+      if (keyFor(updated.handle) !== keyFor(handle))
         throw Error('The profile changed. Please reconnect.')
-      const done = pending.filter((v) => verify(v, response.events, day, zone))
+      const response = {
+        ...updated,
+        countsSaved: updated.countsSaved || updated.provider === 'Activity only',
+        events: mergeActivities(feed?.events, updated.events, own),
+      }
+      const actualDay = dateKey(Date.now(), zone)
+      const done = pending.filter((v) => verify(v, response.events, actualDay, zone))
+      incomplete =
+        pending.length > done.length ||
+        (privateCheck && done.some((v) => !own.some((e) => e.slug === v.slug && e.review)))
       setFeed(response)
       setNow(Date.now())
-      warning('')
+      warning(
+        result.error ? 'Public counts are delayed. Your signed-in activity has been checked.' : '',
+      )
       failed.current = 0
       if (!offline) track((old) => ({ ...old, ...response.visits }))
       if (done.length)
@@ -251,34 +346,67 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
       if (e.status === 401) handleError(e)
       else warning(e.message)
     } finally {
-      nextSync.current = Date.now() + Math.min(300000, 45000 * 2 ** failed.current)
+      if (!opened.current) {
+        const delay = failed.current
+          ? Math.min(300000, 15000 * 2 ** failed.current)
+          : incomplete
+            ? [10000, 25000, 45000][Math.min(2, retry.current++)]
+            : 45000
+        nextSync.current = Date.now() + delay
+      }
       locked.current = false
       setSync(false)
+      if (queued.current) {
+        queued.current = false
+        setTimeout(() => refreshRef.current(false, true), 300)
+      }
     }
   }
   refreshRef.current = sync
   useEffect(() => {
     if (!linked || setup) return
-    const returned = () => {
+    const stop = observeReturn(window, document, () => {
       setNow(Date.now())
-      if (!document.hidden && (pending.length || Date.now() - (feed?.checkedAt || 0) > 300000))
-        refreshRef.current()
-    }
-    document.addEventListener('visibilitychange', returned)
-    window.addEventListener('focus', returned)
+      if (todayVisits.length || opened.current || Date.now() - (feed?.checkedAt || 0) > 300000)
+        refreshRef.current(false, true)
+    })
     const interval = setInterval(() => {
-      if (watched || Date.now() - (feed?.checkedAt || 0) > 900000) refreshRef.current()
-    }, 10000)
-    if (pending.length || Date.now() - (feed?.checkedAt || 0) > 300000) refreshRef.current()
+      if (
+        watched ||
+        (needsReview && retry.current < 3) ||
+        Date.now() - (feed?.checkedAt || 0) > 900000
+      )
+        refreshRef.current()
+    }, 2500)
+    if (
+      pending.length ||
+      (needsReview && retry.current < 3) ||
+      (privateCheck && !checkingAt.current) ||
+      Date.now() - (feed?.checkedAt || 0) > 300000
+    )
+      refreshRef.current()
     return () => {
       clearInterval(interval)
-      document.removeEventListener('visibilitychange', returned)
-      window.removeEventListener('focus', returned)
+      stop()
     }
-  }, [linked, handle, setup, watched, pending.length, feed?.checkedAt])
+  }, [
+    linked,
+    handle,
+    setup,
+    watched,
+    pending.length,
+    todayVisits.length,
+    feed?.checkedAt,
+    needsReview,
+    privateCheck,
+    day,
+  ])
   function launch(q) {
     if (!linked) return
     const today = dateKey(Date.now(), zone)
+    opened.current = true
+    retry.current = 0
+    nextSync.current = Date.now() + 15000
     if (visits[q.slug]?.day === today) return
     const starting = begin(null, q.slug, evidenceSet.events, today, Date.now())
     if (offline)
@@ -288,9 +416,12 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
       }))
     else
       api('POST', '/leetcode/open', { slug: q.slug, leetcodeUsername: handle })
-        .then((visit) => track((v) => ({ ...v, [q.slug]: visit })))
+        .then((visit) => {
+          if (accountRef.current !== handle) return
+          track((v) => ({ ...v, [q.slug]: visit }))
+          if (!document.hidden) nextSync.current = 0
+        })
         .catch((e) => warning('Tracking did not start. Reopen the problem after reconnecting.'))
-    nextSync.current = Date.now() + 22000
   }
   return {
     setup,
@@ -317,6 +448,10 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     visits,
     pending,
     watched,
+    extension,
+    privateCheck,
+    autoReview,
+    reviewMessage,
     launch,
     ev: evidenceSet,
     noStorage,
