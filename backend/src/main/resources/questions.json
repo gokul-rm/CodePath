@@ -1,0 +1,314 @@
+{
+  "SQL": [
+    {
+      "prompt": "Which query counts employees in each team, including employees without a manager?",
+      "options": [
+        "SELECT team, COUNT(manager_id) FROM staff GROUP BY team",
+        "SELECT team, COUNT(*) FROM staff GROUP BY team",
+        "SELECT DISTINCT team FROM staff"
+      ],
+      "answer": 1,
+      "explanation": "COUNT(*) includes every row. COUNT(manager_id) skips null manager IDs."
+    },
+    {
+      "prompt": "Show only teams with more than five employees. Which clause follows GROUP BY team?",
+      "options": [
+        "WHERE COUNT(*) > 5",
+        "LIMIT 5",
+        "HAVING COUNT(*) > 5"
+      ],
+      "answer": 2,
+      "explanation": "HAVING filters groups after aggregation."
+    },
+    {
+      "prompt": "Which join keeps all students, even those without a submission?",
+      "options": [
+        "students LEFT JOIN submissions ON students.id = submissions.student_id",
+        "students INNER JOIN submissions ON students.id = submissions.student_id",
+        "students CROSS JOIN submissions"
+      ],
+      "answer": 0,
+      "explanation": "A left join preserves every student and fills missing submission fields with NULL."
+    },
+    {
+      "prompt": "Select the second highest distinct non-null salary in MySQL.",
+      "options": [
+        "SELECT MAX(salary) FROM staff",
+        "SELECT DISTINCT salary FROM staff WHERE salary IS NOT NULL ORDER BY salary DESC LIMIT 1 OFFSET 1",
+        "SELECT salary FROM staff ORDER BY salary LIMIT 2"
+      ],
+      "answer": 1,
+      "explanation": "DISTINCT removes ties before OFFSET skips the highest value."
+    },
+    {
+      "prompt": "Choose the filter that finds unresolved tickets.",
+      "options": [
+        "closed_at = NULL",
+        "closed_at <> NULL",
+        "closed_at IS NULL"
+      ],
+      "answer": 2,
+      "explanation": "Ordinary comparisons with NULL evaluate to unknown. IS NULL tests for missing values."
+    }
+  ],
+  "OOP": [
+    {
+      "prompt": "A payment service accepts any implementation of a common payment contract. Which Java type best represents that contract?",
+      "options": [
+        "An interface",
+        "A private constructor",
+        "A final field"
+      ],
+      "answer": 0,
+      "explanation": "An interface states what callers can rely on without choosing an implementation."
+    },
+    {
+      "prompt": "A subclass defines the same instance method signature as its parent. What is this called?",
+      "options": [
+        "Overloading",
+        "Overriding",
+        "Composition"
+      ],
+      "answer": 1,
+      "explanation": "Overridden instance methods are dispatched according to the runtime object."
+    },
+    {
+      "prompt": "A bank account exposes deposit() but keeps its balance private. What does this protect?",
+      "options": [
+        "Only the package name",
+        "The method signature",
+        "The account’s invariants"
+      ],
+      "answer": 2,
+      "explanation": "Encapsulation lets the object enforce rules about its own state."
+    },
+    {
+      "prompt": "Which design uses composition?",
+      "options": [
+        "Car extends Engine",
+        "Car stores an Engine field",
+        "Engine implements Runnable"
+      ],
+      "answer": 1,
+      "explanation": "Composition describes a has-a relationship."
+    },
+    {
+      "prompt": "Which change creates an overloaded method in Java?",
+      "options": [
+        "Change only the return type",
+        "Change only parameter names",
+        "Add a parameter of a different type"
+      ],
+      "answer": 2,
+      "explanation": "An overload requires a different parameter list."
+    }
+  ],
+  "DSA": [
+    {
+      "prompt": "You need the first duplicate while scanning an unsorted array. Which structure supports fast membership checks?",
+      "options": [
+        "Hash set",
+        "Queue",
+        "Sorted linked list"
+      ],
+      "answer": 0,
+      "explanation": "A hash set supports expected constant time membership queries."
+    },
+    {
+      "prompt": "How do you find the shortest path in an unweighted graph?",
+      "options": [
+        "Depth-first search with no distances",
+        "Breadth-first search",
+        "Sort vertex IDs"
+      ],
+      "answer": 1,
+      "explanation": "BFS visits vertices in increasing edge distance."
+    },
+    {
+      "prompt": "Which invariant makes binary search possible on a sorted list?",
+      "options": [
+        "All values must be unique",
+        "The length must be even",
+        "A comparison eliminates one side of the search interval"
+      ],
+      "answer": 2,
+      "explanation": "An ordered search interval can shrink by roughly half each step."
+    },
+    {
+      "prompt": "Which structure checks nested brackets in one pass?",
+      "options": [
+        "Stack",
+        "Min heap",
+        "Queue"
+      ],
+      "answer": 0,
+      "explanation": "The last opening bracket should meet the next closing bracket."
+    },
+    {
+      "prompt": "What does memoization save?",
+      "options": [
+        "An unsorted list of inputs",
+        "Results of already solved subproblems",
+        "Only the final return address"
+      ],
+      "answer": 1,
+      "explanation": "Caching repeated subproblems trades storage for less computation."
+    }
+  ],
+  "Java": [
+    {
+      "prompt": "Why override hashCode when overriding equals?",
+      "options": [
+        "It forces reference equality",
+        "It makes keys immutable",
+        "Equal keys must share a hash code"
+      ],
+      "answer": 2,
+      "explanation": "Hash-based collections rely on compatible equals and hashCode implementations."
+    },
+    {
+      "prompt": "Which Spring annotation groups database work into one transaction?",
+      "options": [
+        "@Transactional",
+        "@RestController",
+        "@RequestBody"
+      ],
+      "answer": 0,
+      "explanation": "A transactional service boundary lets related changes commit together."
+    },
+    {
+      "prompt": "Which argument is easiest to substitute in a unit test?",
+      "options": [
+        "A static global variable",
+        "A constructor-injected repository",
+        "A database connection created inside a method"
+      ],
+      "answer": 1,
+      "explanation": "Constructor injection makes collaborators explicit."
+    },
+    {
+      "prompt": "What does Optional.empty() from a finder mean?",
+      "options": [
+        "No matching row",
+        "The table was dropped",
+        "A new row was inserted"
+      ],
+      "answer": 0,
+      "explanation": "Optional describes the absence of a result."
+    },
+    {
+      "prompt": "Which is true of a Java String?",
+      "options": [
+        "It has mutable characters",
+        "Its value is immutable",
+        "It can only store ASCII"
+      ],
+      "answer": 1,
+      "explanation": "Operations that change text return another string."
+    }
+  ],
+  "Systems": [
+    {
+      "prompt": "What protects two concurrent updates from overwriting one another?",
+      "options": [
+        "A wider table",
+        "A version check during update",
+        "A second read with no lock"
+      ],
+      "answer": 1,
+      "explanation": "Optimistic locking detects writes based on stale data."
+    },
+    {
+      "prompt": "What does a database index usually trade for faster lookups?",
+      "options": [
+        "More storage and write work",
+        "Fewer rows",
+        "No transaction support"
+      ],
+      "answer": 0,
+      "explanation": "Indexes must be stored and maintained as data changes."
+    },
+    {
+      "prompt": "Two threads hold resources while each waits for the other. What is this?",
+      "options": [
+        "A cache miss",
+        "Garbage collection",
+        "Deadlock"
+      ],
+      "answer": 2,
+      "explanation": "A circular wait can prevent both threads from progressing."
+    },
+    {
+      "prompt": "Which network service resolves a host name to an IP address?",
+      "options": [
+        "DNS",
+        "SSH",
+        "SMTP"
+      ],
+      "answer": 0,
+      "explanation": "DNS maps names to resource records, including addresses."
+    },
+    {
+      "prompt": "A client retries a request after a timeout. What helps avoid a duplicate order?",
+      "options": [
+        "A larger response",
+        "An idempotency key",
+        "A new order ID on every retry"
+      ],
+      "answer": 1,
+      "explanation": "Reuse a request key so the server can identify a repeated operation."
+    }
+  ],
+  "Mock": [
+    {
+      "prompt": "How do you find the shortest path in an unweighted graph?",
+      "options": [
+        "Depth-first search with no distances",
+        "Breadth-first search",
+        "Sort vertex IDs"
+      ],
+      "answer": 1,
+      "explanation": "BFS visits vertices in increasing edge distance."
+    },
+    {
+      "prompt": "Which Spring annotation groups database work into one transaction?",
+      "options": [
+        "@Transactional",
+        "@RestController",
+        "@RequestBody"
+      ],
+      "answer": 0,
+      "explanation": "A transactional service boundary lets related changes commit together."
+    },
+    {
+      "prompt": "Which join keeps all students, even those without a submission?",
+      "options": [
+        "students LEFT JOIN submissions ON students.id = submissions.student_id",
+        "students INNER JOIN submissions ON students.id = submissions.student_id",
+        "students CROSS JOIN submissions"
+      ],
+      "answer": 0,
+      "explanation": "A left join preserves every student and fills missing submission fields with NULL."
+    },
+    {
+      "prompt": "A bank account exposes deposit() but keeps its balance private. What does this protect?",
+      "options": [
+        "Only the package name",
+        "The method signature",
+        "The account’s invariants"
+      ],
+      "answer": 2,
+      "explanation": "Encapsulation lets the object enforce rules about its own state."
+    },
+    {
+      "prompt": "A client retries a request after a timeout. What helps avoid a duplicate order?",
+      "options": [
+        "A larger response",
+        "An idempotency key",
+        "A new order ID on every retry"
+      ],
+      "answer": 1,
+      "explanation": "Reuse a request key so the server can identify a repeated operation."
+    }
+  ]
+}

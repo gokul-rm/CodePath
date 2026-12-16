@@ -1,0 +1,170 @@
+[
+  {
+    "title": "Peak reading",
+    "topic": "Arrays",
+    "prompt": "Read one line of space-separated integers. Print the greatest number. The line contains at least one value.",
+    "cases": [
+      [
+        "3 9 2 4",
+        "9"
+      ],
+      [
+        "-8 -12 -4",
+        "-4"
+      ],
+      [
+        "7",
+        "7"
+      ],
+      [
+        "2 2 2",
+        "2"
+      ]
+    ],
+    "tip": "Track one running maximum in O(n) time and O(1) additional space."
+  },
+  {
+    "title": "First unique letter",
+    "topic": "Strings",
+    "prompt": "Read a nonempty lowercase word. Print the first character that occurs once, or - if none exists.",
+    "cases": [
+      [
+        "swiss",
+        "w"
+      ],
+      [
+        "aabb",
+        "-"
+      ],
+      [
+        "aaabc",
+        "b"
+      ],
+      [
+        "z",
+        "z"
+      ]
+    ],
+    "tip": "Count letters, then scan in order. A fixed alphabet takes O(1) additional space."
+  },
+  {
+    "title": "Distinct badges",
+    "topic": "Hashing",
+    "prompt": "Read one line of space-separated badge numbers. Print the number of distinct badges.",
+    "cases": [
+      [
+        "1 2 1 4",
+        "3"
+      ],
+      [
+        "5",
+        "1"
+      ],
+      [
+        "-1 0 -1",
+        "2"
+      ],
+      [
+        "7 7 7",
+        "1"
+      ]
+    ],
+    "tip": "A set gives expected O(n) time and up to O(n) space."
+  },
+  {
+    "title": "Balanced log",
+    "topic": "Stacks",
+    "prompt": "Read one nonempty line containing only () and []. Print YES if brackets are balanced and nested, otherwise NO.",
+    "cases": [
+      [
+        "([])",
+        "YES"
+      ],
+      [
+        "([)]",
+        "NO"
+      ],
+      [
+        "]",
+        "NO"
+      ],
+      [
+        "()[]",
+        "YES"
+      ]
+    ],
+    "tip": "Use a stack to match openers in reverse order. Time and worst-case space are O(n)."
+  },
+  {
+    "title": "Climb the stairs",
+    "topic": "Dynamic Programming",
+    "prompt": "Read a number n from 1 to 30. Print the number of ways to reach step n using steps of size 1 or 2.",
+    "cases": [
+      [
+        "4",
+        "5"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "10",
+        "89"
+      ]
+    ],
+    "tip": "Keep the last two totals. Time is O(n) and auxiliary space is O(1)."
+  },
+  {
+    "title": "Network reach",
+    "topic": "Graphs",
+    "prompt": "Read n and m on the first line, then m lines of undirected edges u v. Nodes are numbered 0 to n−1. Print the number reachable from 0 including itself.",
+    "cases": [
+      [
+        "4 2\n0 1\n1 2",
+        "3"
+      ],
+      [
+        "1 0",
+        "1"
+      ],
+      [
+        "4 1\n2 3",
+        "1"
+      ],
+      [
+        "3 3\n0 1\n1 2\n2 0",
+        "3"
+      ]
+    ],
+    "tip": "BFS or DFS uses O(n + m) time with adjacency lists."
+  },
+  {
+    "title": "Pair sum",
+    "topic": "Two Pointers",
+    "prompt": "Read a sorted line of integers and a target on the next line. Print YES if two distinct indices sum to the target, otherwise NO.",
+    "cases": [
+      [
+        "1 2 4 6\n6",
+        "YES"
+      ],
+      [
+        "2\n4",
+        "NO"
+      ],
+      [
+        "-2 0 2\n0",
+        "YES"
+      ],
+      [
+        "1 1 4\n9",
+        "NO"
+      ]
+    ],
+    "tip": "Move pointers inward from both ends. O(n) time and O(1) additional space."
+  }
+]

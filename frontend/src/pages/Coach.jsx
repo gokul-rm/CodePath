@@ -1,0 +1,900 @@
+import React, { useRef, useState } from 'react'
+import {
+  CodeXml,
+  ExternalLink,
+  Clock3,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Sun,
+  Moon,
+  RefreshCw,
+  CloudOff,
+  Upload,
+  Building2,
+  Flag,
+  Target,
+  History,
+  ChartNoAxesColumn,
+  Pencil,
+  ChevronRight,
+  Plus,
+  RotateCcw,
+  GraduationCap,
+  CalendarDays,
+} from 'lucide-react'
+import Ridge from '../components/Ridge'
+import Desk, { Brand } from '../components/Desk'
+import {
+  companySet,
+  companyValid,
+  directory,
+  names,
+  topics,
+  sourceDate,
+  readStatus,
+  prompts,
+  URLof,
+  dateKey,
+  problems,
+  bySlug,
+} from '../utils/coach.js'
+import { nice, formatTime } from '../utils/study.js'
+
+function CompanyPicker({ value, onChange, required = false }) {
+  return (
+    <select
+      aria-label="Dream company"
+      required={required}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value="" disabled>
+        Choose your company
+      </option>
+      {names.map((c) => (
+        <option key={c}>{c}</option>
+      ))}
+    </select>
+  )
+}
+function Importer({ coach, onLoad, user, inline = false }) {
+  const [msg, say] = useState(''),
+    ref = useRef(null)
+  async function file(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      if (f.size > 16e6) throw Error('Choose a problem-status file under 16 MB.')
+      const approved = readStatus(JSON.parse(await f.text()), user)
+      onLoad(approved)
+      say('Loaded ' + approved.solved.length + ' solves from ' + approved.handle + '.')
+    } catch (err) {
+      say(err instanceof SyntaxError ? 'Expected a JSON file with problem statuses.' : err.message)
+    }
+  }
+  return (
+    <details className={'importHistory ' + (inline ? 'inForm' : '')}>
+      <summary>
+        {inline ? 'Add older solves from a file (optional)' : 'Add your full problem history'}
+      </summary>
+      <div className="stack">
+        <small>
+          Older solves can be missing from public activity. If available, open{' '}
+          <a href="https://leetcode.com/api/problems/all/" rel="noreferrer" target="_blank">
+            your problem statuses
+          </a>{' '}
+          while signed into LeetCode. Save the JSON and select it here. The file stays in your
+          browser.
+        </small>
+        <input hidden ref={ref} type="file" accept=".json,application/json" onChange={file} />
+        <button className="soft" type="button" onClick={() => ref.current.click()}>
+          <Upload />
+          Select JSON file
+        </button>
+        {msg && <small role="status">{msg}</small>}
+      </div>
+    </details>
+  )
+}
+export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
+  const [user, setUser] = useState(c.handle),
+    [company, setCompany] = useState(c.target),
+    [file, setFile] = useState(null)
+  return (
+    <div className="first">
+      <div className="firstNav">
+        <Brand />
+        <div className="row">
+          <button
+            type="button"
+            className="icon"
+            aria-label={dark ? 'Light mode' : 'Dark mode'}
+            onClick={() => toggle(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          {!offline && <button onClick={logout}>Sign out</button>}
+        </div>
+      </div>
+      <div className="firstBody">
+        <section className="pitch">
+          <div className="eyebrow">
+            <span className="tinyline" />
+            Daily LeetCode practice
+          </div>
+          <h1>
+            What should you
+            <br />
+            solve <span>next?</span>
+          </h1>
+          <p>
+            Revisit three problems you’ve solved. Then try a related challenge that fits your target
+            company.
+          </p>
+          <div className="drawing">
+            <Desk />
+          </div>
+        </section>
+        <form
+          className="panel stack linkForm"
+          onSubmit={(e) => {
+            e.preventDefault()
+            c.connect(user, company, file)
+          }}
+        >
+          <div>
+            <h2>{c.linked ? 'Update your plan' : 'Build my study plan'}</h2>
+            <p>Start with your public LeetCode profile.</p>
+          </div>
+          <label>
+            LeetCode username
+            <div className="username">
+              <CodeXml size={19} />
+              <input
+                autoComplete="off"
+                spellCheck="false"
+                value={user}
+                onChange={(e) => {
+                  setUser(e.target.value)
+                  setFile(null)
+                  c.warning('')
+                }}
+                required
+                maxLength={100}
+                placeholder="Username or profile link"
+              />
+            </div>
+          </label>
+          <label>
+            Dream company
+            <CompanyPicker value={company} required onChange={setCompany} />
+          </label>
+          <Importer
+            inline
+            user={user}
+            coach={c}
+            onLoad={(snapshot) => {
+              setFile(snapshot)
+              setUser(snapshot.handle)
+              c.warning('')
+            }}
+          />
+          {c.issue && (
+            <p role="alert" className="warn">
+              {c.issue}
+            </p>
+          )}
+          <button className="primary" disabled={c.syncing}>
+            {c.syncing ? (
+              <>
+                <RefreshCw className="spin" />
+                Reading public activity…
+              </>
+            ) : (
+              <>
+                <ChartNoAxesColumn />
+                Analyse my profile
+              </>
+            )}
+          </button>
+          <small>
+            We send your public username to LeetCode Stats and Alfa. No LeetCode password or cookies
+            are needed. Activity can be delayed.
+          </small>
+          <button
+            className="bypass"
+            type="button"
+            disabled={c.syncing}
+            onClick={() => {
+              c.back()
+              if (!c.linked) go('companies')
+            }}
+          >
+            {c.linked ? 'Back to my workspace' : 'Browse company questions first'}
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
+function SyncStatus({ coach: c, profile = false }) {
+  const [expanded, expand] = useState(false)
+  const last = c.feed?.checkedAt
+  const saved = !!c.feed?.savedOn
+  const stale = !!c.issue || saved || c.feed?.countsSaved
+  const label = c.syncing
+    ? 'Syncing'
+    : saved
+      ? 'Saved ' + nice(c.feed.savedOn, { day: 'numeric', month: 'short' })
+      : last
+        ? (c.issue ? 'Last sync ' : 'Synced ') +
+          new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : c.history
+          ? 'Imported history'
+          : 'Awaiting sync'
+  return (
+    <>
+      <div className={'statusBar' + (profile ? ' profileHead' : '')}>
+        {profile ? (
+          <div className="identity">
+            <span className="profileMark">{c.handle[0].toUpperCase()}</span>
+            <div>
+              <h1>{c.handle}</h1>
+              <small>LeetCode {c.target ? ' · ' + c.target + ' prep' : ''}</small>
+            </div>
+          </div>
+        ) : (
+          <span className="dateStamp">
+            <CalendarDays size={16} />
+            {nice(c.day, { weekday: 'long', month: 'short', day: 'numeric' })}
+          </span>
+        )}
+        <div className="syncTools">
+          <button
+            className={'syncInfo ' + (stale ? 'isStale' : '')}
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+            title="Sync details"
+          >
+            {stale ? <CloudOff /> : <i />}
+            {label}
+            <ChevronRight size={12} />
+          </button>
+          <button
+            className="syncButton"
+            aria-label="Refresh"
+            title="Refresh profile"
+            disabled={c.syncing}
+            onClick={() => c.sync(true)}
+          >
+            <RefreshCw className={c.syncing ? 'spin' : ''} />
+          </button>
+          {profile && (
+            <button className="soft editProfile" aria-label="Edit profile" onClick={c.settings}>
+              <Pencil />
+              <span>Edit profile</span>
+            </button>
+          )}
+        </div>
+      </div>
+      {expanded && (
+        <div className="watch">
+          <History size={17} />
+          <span>
+            {c.issue ||
+              (saved
+                ? 'Showing public results saved on ' +
+                  nice(c.feed.savedOn, { day: 'numeric', month: 'long', year: 'numeric' }) +
+                  '.'
+                : 'CodePath checks public activity when you return to the app.')}{' '}
+            {stale
+              ? 'Verification resumes when live activity is available.'
+              : 'Public results can be delayed.'}
+          </span>
+        </div>
+      )}
+      {!c.feed && !c.history && (
+        <div className="watch">
+          <Clock3 size={17} />
+          <span>
+            Starting with the {c.target} shortlist. Your personal reviews will appear when your
+            public history loads.{' '}
+            <a target="_blank" rel="noreferrer" href={'https://leetcode.com/u/' + c.handle + '/'}>
+              Check profile
+            </a>{' '}
+            or{' '}
+            <button className="link" onClick={c.settings}>
+              edit username
+            </button>
+            .
+          </span>
+        </div>
+      )}
+      {c.noStorage && (
+        <p className="warn">
+          Browser storage is unavailable. Keep this page open to retain your plan.
+        </p>
+      )}
+      {c.pending.length > 0 && (
+        <div className="watch">
+          <Clock3 size={17} />
+          <span>
+            {c.pending.length} awaiting acceptance.{' '}
+            {c.watched ? 'Checks resume when you return to CodePath.' : 'Check again with Refresh.'}{' '}
+            Only new acceptances today count.
+          </span>
+        </div>
+      )}
+    </>
+  )
+}
+const elapsed = (s) =>
+  s < 3600 ? formatTime(s) : Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm'
+function Question({ q, coach: c, plan = false }) {
+  const done = c.verified[q.slug],
+    v = c.visits[q.slug],
+    pending = v?.day === c.day && !done
+  const known = c.ev.solved.has(q.slug),
+    unseen = c.ev.unsolved.has(q.slug)
+  const company = c.ev.reported.some((p) => p.slug === q.slug)
+  const type = plan ? q.type : known ? 'review' : unseen ? 'unsolved' : 'candidate'
+  const label = done
+    ? type === 'review'
+      ? 'Reviewed today'
+      : 'Solved today'
+    : type === 'review'
+      ? 'Review'
+      : type === 'unsolved'
+        ? 'Unsolved in import'
+        : 'Not seen in history'
+  const open = () => c.launch(q)
+  return (
+    <div className="lcRow">
+      <span
+        className={
+          'qIcon ' + (done ? 'green' : pending ? 'amber' : type === 'review' ? 'again' : 'newQ')
+        }
+      >
+        {done ? <Check /> : pending ? <Clock3 /> : type === 'review' ? <RotateCcw /> : <Plus />}
+      </span>
+      <div className="copy">
+        <a
+          href={URLof(q)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={open}
+          onAuxClick={(e) => {
+            if (e.button === 1) open()
+          }}
+        >
+          {q.title}
+        </a>
+        <small>
+          {c.linked ? label + ' · ' : ''}
+          {q.topic}
+          {q.inferred ? ' (from title)' : ''}
+          {company && plan ? ' · ' + c.target : ''}
+          {q.difficulty && (
+            <>
+              {' '}
+              · <strong className={'diff ' + q.difficulty}>{q.difficulty}</strong>
+            </>
+          )}
+        </small>
+      </div>
+      <div className="qActions">
+        {done ? (
+          <span className="ok row">
+            <CheckCircle2 size={16} />
+            Accepted · {elapsed(done.seconds)}
+          </span>
+        ) : pending ? (
+          <span className="waiting">
+            <Clock3 size={14} />
+            {elapsed(Math.max(0, Math.floor((c.now - v.started) / 1000)))}
+          </span>
+        ) : null}
+        <a
+          className={'goLC ' + (done ? 'isDone' : '')}
+          target="_blank"
+          rel="noopener noreferrer"
+          href={URLof(q)}
+          aria-label={'Open ' + q.title + ' on LeetCode'}
+          onClick={open}
+          onAuxClick={(e) => {
+            if (e.button === 1) open()
+          }}
+        >
+          <span>{done || pending ? 'Reopen' : 'Solve'}</span>
+          <ExternalLink size={15} />
+        </a>
+      </div>
+    </div>
+  )
+}
+function TopicsPanel({ coach: c, go, full = false }) {
+  const [order, sort] = useState('Most solved')
+  const visible = c.ev.rows.filter((r) => r.missed || r.companyHits || r.coverage)
+  const byCount = [...visible].sort((a, b) => b.coverage - a.coverage)
+  const focus = full ? (order === 'Most solved' ? byCount : visible) : visible.slice(0, 4)
+  return (
+    <section className={'panel skills ' + (full ? 'allTopics' : 'shortTopics')}>
+      <div className="between wraprow">
+        <h2>{full ? 'Practice by topic' : 'Where to focus'}</h2>
+        {full ? (
+          <select aria-label="Sort topics" value={order} onChange={(e) => sort(e.target.value)}>
+            <option>Most solved</option>
+            <option>Priority</option>
+          </select>
+        ) : (
+          <button className="link" onClick={() => go('leetcode')}>
+            See all <ChevronRight />
+          </button>
+        )}
+      </div>
+      {full && <p>Choose a topic to practise it today.</p>}
+      {focus.map((r) => (
+        <button
+          key={r.topic}
+          className="topicLine"
+          onClick={() => {
+            c.select(r.topic)
+            go('dashboard')
+          }}
+          title={r.reason}
+        >
+          <strong>{r.topic}</strong>
+          <i>
+            <b style={{ width: 100 * r.share + '%' }} />
+          </i>
+          <span>{r.coverage}</span>
+          {(!full || order === 'Priority') && <small>{r.reason}</small>}
+        </button>
+      ))}
+      {full && (
+        <small className="help">
+          Bars compare known solves with your most practised topic. Skill tags can overlap.
+        </small>
+      )}
+    </section>
+  )
+}
+function MatchPanel({ coach: c, go }) {
+  const count = c.ev.reported.filter((q) => c.ev.solved.has(q.slug)).length
+  return (
+    <section className="panel match">
+      <div className="row">
+        <span className="tile amber">
+          <Building2 />
+        </span>
+        <div>
+          <h2>{c.target} prep</h2>
+          <small>Community interview reports</small>
+        </div>
+      </div>
+      <progress max={c.ev.reported.length || 1} value={count} />
+      <div className="between">
+        <small>
+          {count} of {c.ev.reported.length} known solved
+        </small>
+        <button className="link" onClick={() => go('companies')}>
+          View questions
+        </button>
+      </div>
+    </section>
+  )
+}
+function CountBar({ coach: c }) {
+  const counts = c.feed?.counts || c.history?.counts
+  return (
+    <div className="panel countGrid">
+      {[
+        ['Total solved', counts?.total],
+        ['Easy', counts?.easy],
+        ['Medium', counts?.medium],
+        ['Hard', counts?.hard],
+      ].map(([name, n]) => (
+        <div key={name}>
+          <small>
+            <i className={'dot ' + name} />
+            {name}
+          </small>
+          <strong>{n ?? '—'}</strong>
+        </div>
+      ))}
+    </div>
+  )
+}
+export function CoachHome({ coach: c, go }) {
+  const { plan } = c,
+    review = plan.tasks.filter((t) => t.type === 'review'),
+    related = review.filter((q) => q.topic === plan.topic).length
+  const count = plan.tasks.filter((q) => c.verified[q.slug]).length
+  return (
+    <div className="stack coach practicePage">
+      <SyncStatus coach={c} />
+      <section className="hero planHero">
+        <div className="heroCopy">
+          <div className="eyebrow">
+            <span className="tinyline" />
+            Today's focus
+          </div>
+          <h1>{plan.topic}</h1>
+          <p>{prompts[plan.topic]}</p>
+          <div className="dayMeter">
+            <div>
+              {plan.tasks.map((task, i) => (
+                <i key={task.slug} className={i < count ? 'lit' : ''} />
+              ))}
+            </div>
+            <span>
+              {count} of {plan.tasks.length} verified
+            </span>
+          </div>
+        </div>
+        <Ridge />
+      </section>
+      <CountBar coach={c} />
+      <div className="coachGrid">
+        <div className="stack">
+          <section className="panel todayList">
+            <div className="between wraprow">
+              <h2>Today's set</h2>
+              <select
+                aria-label="Choose practice topic"
+                value={c.focus}
+                onChange={(e) => c.select(e.target.value)}
+              >
+                <option value="">Recommended topic</option>
+                {topics.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <p>
+              {review.length === 3 && related === 3
+                ? plan.tasks.length === 4
+                  ? '3 reviews and 1 related challenge.'
+                  : '3 reviews for today.'
+                : c.focus
+                  ? 'You chose ' + plan.topic + '.'
+                  : plan.reason}{' '}
+              {review.length < 3
+                ? 'Only ' +
+                  review.length +
+                  ' previous solves found. Extra challenges fill the open slots.'
+                : related < 3
+                  ? 'Includes earlier solves from other topics to complete your review.'
+                  : ''}
+            </p>
+            {plan.tasks.map((q) => (
+              <Question key={q.slug} q={q} coach={c} plan />
+            ))}
+            {!plan.tasks.some((q) => q.type !== 'review') && (
+              <small>
+                All catalogued problems for this topic are already in your history. Pick another
+                topic to try a new one.
+              </small>
+            )}
+            <div className="note">
+              <Clock3 size={17} />
+              <small>
+                {count === plan.tasks.length
+                  ? 'All questions verified for today. Try a company question or return tomorrow for a fresh set.'
+                  : 'Submit on LeetCode, then return here for automatic verification.'}
+              </small>
+            </div>
+          </section>
+          <section className="panel more">
+            <h2>History coverage</h2>
+            <p>
+              {c.ev.solved.size} distinct solved problems identified.{' '}
+              {c.history
+                ? 'Your imported problem statuses are included.'
+                : 'Recent activity may omit older solves. Add your history to distinguish unsolved problems from missing records.'}
+            </p>
+            <Importer coach={c} onLoad={c.importFile} user={c.handle} />
+          </section>
+        </div>
+        <div className="stack">
+          <MatchPanel coach={c} go={go} />
+          <TopicsPanel coach={c} go={go} />
+        </div>
+      </div>
+    </div>
+  )
+}
+export function Company({ coach: c, go, data }) {
+  const [filter, setFilter] = useState('All'),
+    [search, find] = useState(''),
+    [level, choose] = useState('')
+  const [choice, change] = useState(c.target || 'Zoho'),
+    [saving, wait] = useState(false)
+  const name = choice,
+    base = companySet(name)
+  const complete = base.filter((q) => c.ev.solved.has(q.slug)).length
+  const hit = (q) => c.ev.solved.has(q.slug)
+  const row = (q) => c.ev.rows.find((r) => r.topic === q.topic)
+  const matched = base
+    .filter((q) => !level || q.difficulty === level)
+    .filter(
+      (q) =>
+        filter === 'All' ||
+        (filter === 'Review'
+          ? hit(q)
+          : filter === 'Unsolved in import'
+            ? c.ev.unsolved.has(q.slug)
+            : !hit(q)),
+    )
+    .filter((q) =>
+      (q.title + ' ' + q.topic + ' ' + q.id).toLowerCase().includes(search.toLowerCase()),
+    )
+    .sort(
+      (a, b) =>
+        Number(hit(a)) - Number(hit(b)) ||
+        Number(row(b).missed > 0) - Number(row(a).missed > 0) ||
+        row(a).coverage - row(b).coverage,
+    )
+  async function update(value) {
+    wait(true)
+    try {
+      await c.setCompany(value)
+      change(value)
+      c.warning('')
+    } catch (e) {
+      c.warning(e.message)
+    } finally {
+      wait(false)
+    }
+  }
+  return (
+    <div className="stack coach">
+      <div className="between wraprow">
+        <h1>Company practice</h1>
+        <div className="row">
+          <Building2 size={18} />
+          <CompanyPicker value={name} onChange={(v) => (saving ? null : update(v))} />
+        </div>
+      </div>
+      {!c.linked && c.issue && <p className="warn">{c.issue}</p>}
+      {c.linked ? (
+        <SyncStatus coach={c} />
+      ) : (
+        <div className="between panel wraprow">
+          <p>Connect a public profile to personalise the list and verify your submissions.</p>
+          <button
+            className="darkBtn"
+            onClick={async () => {
+              await update(name)
+              c.settings()
+            }}
+          >
+            Connect LeetCode
+          </button>
+        </div>
+      )}
+      <section className="panel todayList">
+        <div className="between wraprow">
+          <h2>{name} shortlist</h2>
+          <small>
+            {c.linked
+              ? complete + ' of ' + base.length + ' known solved'
+              : base.length + ' questions'}
+          </small>
+        </div>
+        <p>
+          Based on community interview reports.{' '}
+          {c.linked ? 'Questions without a known solve appear first. ' : ''}Questions can change.
+        </p>
+        <div className="row lcFilters">
+          <input
+            aria-label="Search company questions"
+            placeholder="Search title or topic"
+            value={search}
+            onChange={(e) => find(e.target.value)}
+          />
+          <select aria-label="Difficulty" value={level} onChange={(e) => choose(e.target.value)}>
+            <option value="">All levels</option>
+            {['Easy', 'Medium', 'Hard'].map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+          {c.linked && (
+            <select
+              aria-label="Progress"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option>All</option>
+              <option>Review</option>
+              <option>Not known solved</option>
+              {c.history && <option>Unsolved in import</option>}
+            </select>
+          )}
+        </div>
+        {matched.map((q) => (
+          <Question key={q.slug} q={q} coach={c} />
+        ))}
+        {!matched.length && <p>No matches. Try a different filter.</p>}
+        <div className="sources">
+          <a href={directory[name].url} target="_blank" rel="noreferrer">
+            CrackedPrep · {name} <ExternalLink size={13} />
+          </a>
+          {name === 'Zoho' && (
+            <a href="https://www.grindlens.dev/companies/zoho" target="_blank" rel="noreferrer">
+              GrindLens · Zoho <ExternalLink size={13} />
+            </a>
+          )}
+          <small>
+            Checked {nice(sourceDate, { day: 'numeric', month: 'short', year: 'numeric' })} ·
+            Curated selection
+          </small>
+        </div>
+      </section>
+      <button className="soft" onClick={() => go('roadmap')}>
+        Interview date and milestones
+      </button>
+    </div>
+  )
+}
+function Breakdown({ coach: c }) {
+  const counts = c.feed?.counts || c.history?.counts
+  const items = [
+    ['Easy', counts?.easy, 'var(--easy)'],
+    ['Medium', counts?.medium, 'var(--medium)'],
+    ['Hard', counts?.hard, 'var(--hard)'],
+  ]
+  const total = counts?.total
+  let offset = 0
+  return (
+    <section className="panel breakdown">
+      <h2>Problems solved</h2>
+      <div className="distribution">
+        <div className="donut">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="53" fill="none" stroke="var(--track)" strokeWidth="9" />
+            {items.map(([label, n, color]) => {
+              const part = total ? (100 * n) / total : 0,
+                start = offset
+              offset += part
+              return part > 0 ? (
+                <circle
+                  key={label}
+                  cx="60"
+                  cy="60"
+                  r="53"
+                  pathLength="100"
+                  strokeWidth="9"
+                  fill="none"
+                  stroke={color}
+                  strokeDasharray={Math.max(part * 0.65, part - 0.8) + ' 100'}
+                  strokeDashoffset={-start}
+                  transform="rotate(-90 60 60)"
+                />
+              ) : null
+            })}
+          </svg>
+          <strong>{total ?? '—'}</strong>
+          <small>Total solved</small>
+        </div>
+        <div className="legend">
+          {items.map(([title, n, color]) => (
+            <div key={title}>
+              <i style={{ background: color }} />
+              {title}
+              <b>{n ?? '—'}</b>
+              <small>{total ? Math.round((100 * n) / total) + '%' : '—'}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+export function ProfileReview({ coach: c, go }) {
+  const [limit, show] = useState(6)
+  if (!c.linked)
+    return (
+      <div className="panel stack narrow">
+        <h1>LeetCode profile</h1>
+        <p>Connect your profile for a daily set and topic breakdown.</p>
+        <button className="primary" onClick={c.settings}>
+          Connect LeetCode
+        </button>
+      </div>
+    )
+  const priority = c.ev.rows.find((r) => r.missed || r.companyHits) || c.ev.rows[0]
+  const all = c.ev.events.length
+    ? c.ev.events.map((e) => ({ ...e, day: dateKey(e.at, c.feed?.zone) }))
+    : (c.feed?.archived || []).map((e) => ({ ...e, ok: true }))
+  const recent = [...new Map(all.map((e) => [e.slug + e.day + e.ok, e])).values()]
+  return (
+    <div className="stack coach profilePage">
+      <SyncStatus coach={c} profile />
+      <div className="profileStats">
+        <Breakdown coach={c} />
+        <section className="panel nextPractice">
+          <Ridge />
+          <div className="eyebrow">
+            <Target size={15} />
+            Recommended
+          </div>
+          <h2>{priority.topic}</h2>
+          <p>
+            {priority.missed
+              ? priority.reason
+              : priority.companyHits
+                ? priority.companyHits +
+                  ' of ' +
+                  c.ev.reported.length +
+                  ' questions in your ' +
+                  c.target +
+                  ' shortlist use this topic.'
+                : priority.reason}
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              c.select(priority.topic)
+              go('dashboard')
+            }}
+          >
+            Practise now <ArrowRight />
+          </button>
+        </section>
+      </div>
+      <div className="profileStats lowerStats">
+        <TopicsPanel coach={c} go={go} full />
+        <div className="stack">
+          <section className="panel activityList">
+            <div className="between">
+              <h2>Recent submissions</h2>
+              <History size={18} />
+            </div>
+            {recent.slice(0, limit).map((e) => (
+              <a
+                key={e.slug + e.day + e.ok}
+                href={URLof(e)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => c.launch(e)}
+                onAuxClick={(ev) => {
+                  if (ev.button === 1) c.launch(e)
+                }}
+                className="activityItem"
+              >
+                {e.ok ? (
+                  <CheckCircle2 className="acMark" aria-label="Accepted" />
+                ) : (
+                  <Clock3 className="notAc" aria-label="Not accepted" />
+                )}
+                <span>{e.title}</span>
+                <small>{nice(e.day)}</small>
+              </a>
+            ))}
+            {!recent.length && <p>No recent submissions available.</p>}
+            {recent.length > 6 && (
+              <button
+                className="link moreActivity"
+                onClick={() => show(limit === 6 ? Math.min(recent.length, 30) : 6)}
+              >
+                {limit === 6 ? 'Show more' : 'Show less'}
+                <ChevronRight />
+              </button>
+            )}
+          </section>
+          <section className="panel more">
+            <h2>History coverage</h2>
+            <p>
+              {c.ev.solved.size} distinct problems identified. Older solves may be missing from
+              public results.
+            </p>
+            <Importer coach={c} user={c.handle} onLoad={c.importFile} />
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
