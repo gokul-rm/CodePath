@@ -29,12 +29,14 @@ export function Library({ data, open, save, fail, busy }) {
     [topic, filter] = useState(''),
     [status, set] = useState(''),
     [diff, level] = useState('')
+  const [order, sort] = useState('recent')
   const file = useRef()
   function clearFilters() {
     q('')
     filter('')
     level('')
     set('')
+    sort('recent')
   }
   const matches = data.problems.filter(
     (p) =>
@@ -51,6 +53,10 @@ export function Library({ data, open, save, fail, busy }) {
             ? p.nextReview <= data.day
             : p.nextReview > data.day)),
   )
+  if (order === 'due') matches.sort((a, b) => a.nextReview.localeCompare(b.nextReview))
+  if (order === 'name') matches.sort((a, b) => a.title.localeCompare(b.title))
+  if (order === 'recent')
+    matches.sort((a, b) => String(b.solvedOn || '').localeCompare(String(a.solvedOn || '')))
   function download() {
     const file = new Blob([JSON.stringify(data.problems, null, 2)], { type: 'application/json' })
     const link = document.createElement('a')
@@ -121,7 +127,7 @@ export function Library({ data, open, save, fail, busy }) {
                 {matches.length} of {data.problems.length}
               </small>
             </div>
-            <div className="filters !tw-grid-cols-1 sm:!tw-grid-cols-[2fr_1fr_1fr]">
+            <div className="filters !tw-grid-cols-1 sm:!tw-grid-cols-2 xl:!tw-grid-cols-[2fr_1fr_1fr_1fr]">
               <input
                 aria-label="Search problems"
                 type="search"
@@ -145,7 +151,21 @@ export function Library({ data, open, save, fail, busy }) {
                   ))}
                 </select>
               ))}
+              <select
+                aria-label="Sort saved problems"
+                value={order}
+                onChange={(e) => sort(e.target.value)}
+              >
+                <option value="recent">Recently solved</option>
+                <option value="due">Next review</option>
+                <option value="name">Title A–Z</option>
+              </select>
             </div>
+            {!!matches.length && (topic || diff || status || search || order !== 'recent') && (
+              <button className="link tw-self-start" onClick={clearFilters}>
+                Reset filters
+              </button>
+            )}
           </>
         )}
         {!matches.length ? (
@@ -185,7 +205,7 @@ export function Library({ data, open, save, fail, busy }) {
                   )
                 }
               >
-                <Bookmark fill={p.bookmarked ? '#ffa116' : 'none'} />
+                <Bookmark fill={p.bookmarked ? 'var(--accent)' : 'none'} />
               </button>
               <div className="copy">
                 <strong>{p.title}</strong>

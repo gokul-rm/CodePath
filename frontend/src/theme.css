@@ -1,44 +1,4 @@
 /* These surfaces explicitly paint the full page, even inside a dark file preview. */
-:root {
-  --bg: #f2f1ec;
-  --paper: #fffefa;
-  --nav: #faf9f4;
-  --ink: #242722;
-  --dim: #59605e;
-  --muted: #686d68;
-  --line: #dfdfd7;
-  --active: #fae9cc;
-  --warm: #8c4a06;
-  --accent: #ffaf46;
-  --hero: #fff1dc;
-  --track: #e9e8e1;
-  --lift: #f6f5f0;
-  --easy: #128367;
-  --medium: #d78013;
-  --hard: #d9574e;
-  --radius: 16px;
-  --shadow: 0 2px 5px #2a2a2404;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #101113;
-  --nav: #161719;
-  --paper: #1b1d20;
-  --lift: #24262a;
-  --ink: #f5f4ef;
-  --dim: #b3b5bc;
-  --muted: #969ba4;
-  --line: #303236;
-  --active: #382c1f;
-  --warm: #ffc071;
-  --accent: #ffb255;
-  --hero: #27231e;
-  --track: #32353a;
-  --easy: #55d2ab;
-  --medium: #ffb451;
-  --hard: #ff7974;
-  --shadow: 0 1px 3px #0001;
-}
 html,
 body,
 #root,

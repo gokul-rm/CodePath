@@ -103,9 +103,10 @@ function RoundPicker({ list, data, start, page }) {
                     if (preview.current.getBoundingClientRect().top < 0)
                       preview.current.scrollIntoView({
                         block: 'center',
-                        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                          ? 'instant'
-                          : 'smooth',
+                        behavior:
+                          document.documentElement.dataset.motion === 'reduced'
+                            ? 'instant'
+                            : 'smooth',
                       })
                   }}
                   className="tw-relative tw-flex tw-min-w-0 tw-justify-start tw-gap-3 tw-rounded-xl tw-border tw-border-solid tw-border-edge tw-p-3 tw-text-left tw-transition-all hover:tw-bg-raised aria-pressed:tw-border-brand aria-pressed:tw-bg-tint sm:tw-flex-col sm:tw-items-start sm:tw-p-4"
@@ -127,7 +128,7 @@ function RoundPicker({ list, data, start, page }) {
         </section>
         <div className="tw-grid tw-min-w-0 tw-gap-5 max-lg:tw-row-start-1">
           <section ref={preview} className="nightPanel tw-p-5 sm:tw-p-7">
-            <div className="tw-flex tw-items-center tw-gap-2 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-widest tw-text-orange-300">
+            <div className="tw-flex tw-items-center tw-gap-2 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-widest tw-text-highlight">
               <Icon size={17} /> {kind === 'Mock' ? '10' : '5'} min · 5 questions
             </div>
             <div key={kind} className="motion-safe:tw-animate-enter">
@@ -191,6 +192,8 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
     [code, write] = useState(''),
     sent = useRef(false),
     container = useRef(null)
+  const [mistakesOnly, showMistakes] = useState(false)
+  const nextSkipped = answers.findIndex((value, i) => value === -1 && i !== index)
   const q = questions[index],
     key = 'cp.draft.' + (data.user.id || 'local') + '.' + exercise?.title + '.' + language
   useEffect(() => {
@@ -259,7 +262,7 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
           <div className="row">
             <span className="row clock">
               <Clock3 size={18} />
-              <span className={time < 60 ? 'tw-text-red-400' : ''}>{formatTime(time)}</span>
+              <span className={time < 60 ? 'danger' : ''}>{formatTime(time)}</span>
             </span>
             <button className="icon" aria-label="End session" onClick={close}>
               <X />
@@ -282,6 +285,24 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
             <h1>
               {grade.score} / {grade.total} correct
             </h1>
+            {!exercise && grade.score < grade.total && (
+              <div
+                className="tw-flex tw-flex-wrap tw-items-center tw-gap-2"
+                role="group"
+                aria-label="Result filters"
+              >
+                {[false, true].map((missed) => (
+                  <button
+                    key={String(missed)}
+                    className="soft aria-pressed:!tw-bg-tint aria-pressed:!tw-text-highlight"
+                    aria-pressed={mistakesOnly === missed}
+                    onClick={() => showMistakes(missed)}
+                  >
+                    {missed ? 'Missed · ' + (grade.total - grade.score) : 'All answers'}
+                  </button>
+                ))}
+              </div>
+            )}
             {exercise ? (
               <>
                 {grade.checks.map((r) => (
@@ -293,29 +314,31 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                 <p>Reference approach · {grade.tip}</p>
               </>
             ) : (
-              questions.map((item, i) => (
-                <div className="line reviewAnswer" key={i}>
-                  <small>
-                    {item.topic} ·{' '}
-                    {answers[i] === -1
-                      ? 'Skipped'
-                      : answers[i] === grade.feedback[i].answer
-                        ? 'Correct'
-                        : 'Review'}
-                  </small>
-                  <strong>
-                    {i + 1}. {item.prompt}
-                  </strong>
-                  <p className={answers[i] === grade.feedback[i].answer ? 'ok' : 'danger'}>
-                    Your answer — {item.options[answers[i]] || 'Skipped'}
-                  </p>
-                  <p>Correct answer — {item.options[grade.feedback[i].answer]}</p>
-                  <p>{grade.feedback[i].explanation}</p>
-                  <p className="followUp">
-                    <b>Follow-up</b> {grade.feedback[i].followUp}
-                  </p>
-                </div>
-              ))
+              questions.map((item, i) =>
+                mistakesOnly && answers[i] === grade.feedback[i].answer ? null : (
+                  <div className="line reviewAnswer" key={i}>
+                    <small>
+                      {item.topic} ·{' '}
+                      {answers[i] === -1
+                        ? 'Skipped'
+                        : answers[i] === grade.feedback[i].answer
+                          ? 'Correct'
+                          : 'Review'}
+                    </small>
+                    <strong>
+                      {i + 1}. {item.prompt}
+                    </strong>
+                    <p className={answers[i] === grade.feedback[i].answer ? 'ok' : 'danger'}>
+                      Your answer — {item.options[answers[i]] || 'Skipped'}
+                    </p>
+                    <p>Correct answer — {item.options[grade.feedback[i].answer]}</p>
+                    <p>{grade.feedback[i].explanation}</p>
+                    <p className="followUp">
+                      <b>Follow-up</b> {grade.feedback[i].followUp}
+                    </p>
+                  </div>
+                ),
+              )
             )}
             <button className="darkBtn" onClick={leave}>
               Done
@@ -382,6 +405,10 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                 <button
                   className={i === index ? 'primary' : answers[i] === -1 ? 'soft' : 'answered'}
                   key={i}
+                  aria-current={index === i ? 'step' : undefined}
+                  aria-label={
+                    'Question ' + (i + 1) + (answers[i] === -1 ? ', unanswered' : ', answered')
+                  }
                   onClick={() => focus(i)}
                 >
                   {i + 1}
@@ -429,10 +456,19 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                 </button>
               )}
             </div>
-            <small>
-              {answers.filter((x) => x >= 0).length} of {questions.length} answered · Skipped
-              questions count as incorrect.
-            </small>
+            <div className="between wraprow">
+              <small>
+                {answers.filter((x) => x >= 0).length} of {questions.length} answered
+              </small>
+              {nextSkipped >= 0 && (index === questions.length - 1 || nextSkipped < index) && (
+                <button className="link" onClick={() => focus(nextSkipped)}>
+                  Go to unanswered #{nextSkipped + 1}
+                </button>
+              )}
+            </div>
+            {index === questions.length - 1 && answers.includes(-1) && (
+              <small role="status">Skipped questions count as incorrect.</small>
+            )}
           </section>
         )}
       </div>

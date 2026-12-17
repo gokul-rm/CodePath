@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '../components/Appearance'
 import { SubmissionReview, localTime } from '../components/SubmissionReview.jsx'
 import React, { useRef, useState } from 'react'
 import {
@@ -7,8 +8,9 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Sun,
-  Moon,
+  Bookmark,
+  Shuffle,
+  Search,
   RefreshCw,
   CloudOff,
   Upload,
@@ -100,7 +102,7 @@ function Importer({ coach, onLoad, user, inline = false }) {
     </details>
   )
 }
-export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
+export function Onboard({ coach: c, offline, logout, go }) {
   const [user, setUser] = useState(c.handle),
     [company, setCompany] = useState(c.target),
     [file, setFile] = useState(null)
@@ -109,20 +111,13 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
       <div className="tw-flex tw-min-h-20 tw-items-center tw-justify-between">
         <Brand />
         <div className="row">
-          <button
-            type="button"
-            className="icon"
-            aria-label={dark ? 'Light mode' : 'Dark mode'}
-            onClick={() => toggle(!dark)}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </button>
+          <ThemeSwitch />
           {!offline && <button onClick={logout}>Sign out</button>}
         </div>
       </div>
       <div className="tw-grid tw-flex-1 tw-items-center tw-gap-6 tw-pb-10 lg:tw-grid-cols-[1.12fr_1fr] lg:tw-gap-12">
         <section className="nightPanel tw-flex tw-min-h-48 tw-flex-col tw-justify-end tw-p-7 lg:tw-min-h-[590px] lg:tw-p-12">
-          <div className="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[.14em] tw-text-orange-300">
+          <div className="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[.14em] tw-text-highlight">
             Daily practice
           </div>
           <h1 className="tw-mt-4 tw-max-w-md tw-text-4xl tw-font-bold lg:tw-text-6xl">
@@ -356,7 +351,7 @@ function SyncStatus({ coach: c, profile = false }) {
 }
 const elapsed = (s) =>
   s < 3600 ? formatTime(s) : Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm'
-function Question({ q, coach: c, plan = false }) {
+function Question({ q, coach: c, plan = false, pinned, onPin }) {
   const done = c.verified[q.slug],
     v = c.visits[q.slug],
     pending = v?.day === c.day && !done
@@ -379,13 +374,26 @@ function Question({ q, coach: c, plan = false }) {
   const open = () => c.launch(q)
   return (
     <div className="lcRow">
-      <span
-        className={
-          'qIcon ' + (done ? 'green' : pending ? 'amber' : type === 'review' ? 'again' : 'newQ')
-        }
-      >
-        {done ? <Check /> : pending ? <Clock3 /> : type === 'review' ? <RotateCcw /> : <Plus />}
-      </span>
+      {onPin ? (
+        <button
+          type="button"
+          aria-label={(pinned ? 'Unsave ' : 'Save ') + q.title}
+          title={pinned ? 'Remove from saved' : 'Save for later'}
+          aria-pressed={pinned}
+          onClick={onPin}
+          className="icon tw-shrink-0 aria-pressed:tw-text-highlight"
+        >
+          <Bookmark fill={pinned ? 'currentColor' : 'none'} />
+        </button>
+      ) : (
+        <span
+          className={
+            'qIcon ' + (done ? 'green' : pending ? 'amber' : type === 'review' ? 'again' : 'newQ')
+          }
+        >
+          {done ? <Check /> : pending ? <Clock3 /> : type === 'review' ? <RotateCcw /> : <Plus />}
+        </span>
+      )}
       <div className="copy">
         <a
           href={URLof(q)}
@@ -636,7 +644,40 @@ export function CoachHome({ coach: c, go, openSpace, explore }) {
     </div>
   )
 }
-export function Company({ coach: c, go, data }) {
+export function Company({ coach: c, go, data, notify }) {
+  const pinKey = 'cp.company.saved.' + (data.user.id || 'personal')
+  const [pins, setPins] = useState(() => {
+    try {
+      const values = JSON.parse(localStorage.getItem(pinKey) || '[]')
+      return new Set(Array.isArray(values) ? values : [])
+    } catch {
+      return new Set()
+    }
+  })
+  const [topic, setTopic] = useState('')
+  const [savedOnly, showSaved] = useState(false)
+  const [sort, order] = useState('recommended')
+  const [pick, selectPick] = useState('')
+  function pin(slug) {
+    const next = new Set(pins)
+    if (next.has(slug)) next.delete(slug)
+    else next.add(slug)
+    setPins(next)
+    try {
+      localStorage.setItem(pinKey, JSON.stringify([...next]))
+    } catch {
+      notify('Saved questions will last until you leave this page.')
+    }
+  }
+  function reset() {
+    choose('')
+    find('')
+    setTopic('')
+    setFilter('All')
+    showSaved(false)
+    order('recommended')
+    selectPick('')
+  }
   const [filter, setFilter] = useState('All'),
     [search, find] = useState(''),
     [level, choose] = useState('')
@@ -647,8 +688,10 @@ export function Company({ coach: c, go, data }) {
   const complete = base.filter((q) => c.ev.solved.has(q.slug)).length
   const hit = (q) => c.ev.solved.has(q.slug)
   const row = (q) => c.ev.rows.find((r) => r.topic === q.topic)
-  const matched = base
-    .filter((q) => !level || q.difficulty === level)
+  const topicNames = [...new Set(base.map((q) => q.topic))].sort()
+  const rank = { Easy: 1, Medium: 2, Hard: 3 }
+  const filtered = base
+    .filter((q) => (!topic || q.topic === topic) && (!savedOnly || pins.has(q.slug)))
     .filter(
       (q) =>
         filter === 'All' ||
@@ -659,19 +702,33 @@ export function Company({ coach: c, go, data }) {
             : !hit(q)),
     )
     .filter((q) =>
-      (q.title + ' ' + q.topic + ' ' + q.id).toLowerCase().includes(search.toLowerCase()),
+      (q.title + ' ' + q.topic + ' ' + q.id).toLowerCase().includes(search.trim().toLowerCase()),
     )
-    .sort(
-      (a, b) =>
+  const matched = filtered
+    .filter((q) => !level || q.difficulty === level)
+    .sort((a, b) => {
+      if (sort === 'difficulty') return (rank[a.difficulty] || 4) - (rank[b.difficulty] || 4)
+      if (sort === 'title') return a.title.localeCompare(b.title)
+      return (
         Number(hit(a)) - Number(hit(b)) ||
-        Number(row(b).missed > 0) - Number(row(a).missed > 0) ||
-        row(a).coverage - row(b).coverage,
-    )
+        Number(row(b)?.missed > 0) - Number(row(a)?.missed > 0) ||
+        (row(a)?.coverage || 0) - (row(b)?.coverage || 0)
+      )
+    })
+  const picked = matched.find((q) => q.slug === pick)
+  function shuffle() {
+    const pool = matched.length > 1 ? matched.filter((q) => q.slug !== pick) : matched
+    selectPick(pool[Math.floor(Math.random() * pool.length)]?.slug || '')
+  }
+  const renderQuestion = (q) => (
+    <Question key={q.slug} q={q} coach={c} pinned={pins.has(q.slug)} onPin={() => pin(q.slug)} />
+  )
   async function update(value) {
     wait(true)
     try {
       await c.setCompany(value)
       change(value)
+      reset()
       c.warning('')
     } catch (e) {
       c.warning(e.message)
@@ -682,44 +739,40 @@ export function Company({ coach: c, go, data }) {
   return (
     <div className="stack coach">
       <div className="between wraprow">
-        <h1>Company practice</h1>
+        <div>
+          <h1>Company practice</h1>
+          <p className="tw-mt-1 tw-text-sm">
+            Questions from community interview reports. Save any you want to revisit.
+          </p>
+        </div>
         <div className="row">
           <Building2 size={18} />
-          <CompanyPicker value={name} onChange={(v) => (saving ? null : update(v))} />
+          <CompanyPicker
+            value={name}
+            onChange={(v) => {
+              if (!saving) update(v)
+            }}
+          />
         </div>
       </div>
       {!c.linked && c.issue && <p className="warn">{c.issue}</p>}
-      {c.linked ? (
-        <SyncStatus coach={c} />
-      ) : (
-        <div className="between panel wraprow">
-          <p>Connect a public profile to personalise the list and verify your submissions.</p>
-          <button
-            className="darkBtn"
-            onClick={async () => {
-              await update(name)
-              c.settings()
-            }}
-          >
-            Connect LeetCode
+      {c.linked && <SyncStatus coach={c} />}
+      <section className="panel todayList companyList">
+        <div className="between wraprow tw-mb-5">
+          <div className="tw-flex tw-flex-wrap tw-items-center tw-gap-3">
+            <h2 className="!tw-text-xl">{name} shortlist</h2>
+            <small aria-live="polite">
+              {matched.length} of {base.length} questions
+              {c.linked ? ' · ' + complete + ' solved' : ''}
+            </small>
+          </div>
+          <button className="primary" onClick={shuffle} disabled={!matched.length}>
+            <Shuffle />
+            Pick a question
           </button>
         </div>
-      )}
-      <section className="panel todayList">
-        <div className="between wraprow">
-          <h2>{name} shortlist</h2>
-          <small>
-            {c.linked
-              ? complete + ' of ' + base.length + ' known solved'
-              : base.length + ' questions'}
-          </small>
-        </div>
-        <p>
-          Based on community interview reports.{' '}
-          {c.linked ? 'Questions without a known solve appear first. ' : ''}Questions can change.
-        </p>
         <div
-          className="tw-mb-4 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
+          className="companyFilters tw-mb-4 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
           aria-label="Difficulty filters"
           role="group"
         >
@@ -728,20 +781,59 @@ export function Company({ coach: c, go, data }) {
               key={d}
               aria-pressed={level === d}
               onClick={() => choose(d)}
-              className="tw-rounded-full tw-border tw-border-solid tw-border-edge tw-px-3 tw-py-2 tw-text-xs tw-text-muted hover:tw-bg-raised aria-pressed:tw-border-highlight aria-pressed:tw-bg-tint aria-pressed:tw-text-highlight"
+              className="tw-min-h-9 tw-rounded-lg tw-border tw-border-solid tw-border-edge tw-px-3 tw-text-[13px] tw-text-muted hover:tw-bg-raised aria-pressed:tw-border-transparent aria-pressed:tw-bg-text aria-pressed:tw-text-ground"
             >
-              {d || 'All'} · {base.filter((q) => !d || q.difficulty === d).length}
+              {d && (
+                <span
+                  style={{ background: 'var(--' + d.toLowerCase() + ')' }}
+                  className="tw-h-1.5 tw-w-1.5 tw-rounded-full"
+                />
+              )}
+              {d || 'All'}{' '}
+              <span className="tw-tabular-nums tw-opacity-80">
+                {filtered.filter((q) => !d || q.difficulty === d).length}
+              </span>
             </button>
           ))}
+          <button
+            className="soft !tw-min-h-9 !tw-px-3 !tw-py-1 !tw-text-[13px] sm:tw-ml-auto aria-pressed:!tw-bg-tint aria-pressed:tw-text-highlight"
+            aria-pressed={savedOnly}
+            onClick={() => showSaved(!savedOnly)}
+          >
+            <Bookmark fill={savedOnly ? 'currentColor' : 'none'} /> Saved{' '}
+            {base.filter((q) => pins.has(q.slug)).length}
+          </button>
         </div>
         <div className="row lcFilters">
-          <input
-            aria-label="Search company questions"
-            placeholder="Search title or topic"
-            value={search}
-            onChange={(e) => find(e.target.value)}
-          />
-
+          <div className="tw-relative tw-min-w-0 tw-flex-[1_1_220px]">
+            <Search
+              size={16}
+              className="tw-absolute tw-left-3 tw-top-1/2 -tw-translate-y-1/2 tw-text-muted"
+            />
+            <input
+              type="search"
+              className="!tw-pl-9"
+              aria-label="Search company questions"
+              placeholder="Search by title, topic or number"
+              value={search}
+              onChange={(e) => find(e.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Filter by topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          >
+            <option value="">All topics</option>
+            {topicNames.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          <select aria-label="Sort questions" value={sort} onChange={(e) => order(e.target.value)}>
+            <option value="recommended">Recommended</option>
+            <option value="difficulty">Easy first</option>
+            <option value="title">Title A–Z</option>
+          </select>
           {c.linked && (
             <select
               aria-label="Progress"
@@ -755,20 +847,33 @@ export function Company({ coach: c, go, data }) {
             </select>
           )}
         </div>
-        {matched.map((q) => (
-          <Question key={q.slug} q={q} coach={c} />
-        ))}
-        {!matched.length && (
-          <button
-            className="soft tw-my-4"
-            onClick={() => {
-              choose('')
-              find('')
-              setFilter('All')
-            }}
+        {picked && (
+          <div
+            className="tw-mb-4 tw-rounded-xl tw-bg-tint tw-px-4 tw-pt-3 motion-safe:tw-animate-enter"
+            key={picked.slug}
           >
-            No matches · Reset filters
-          </button>
+            <div className="between">
+              <span className="kicker">Your pick</span>
+              <button className="link" onClick={() => selectPick('')}>
+                Dismiss
+              </button>
+            </div>
+            {renderQuestion(picked)}
+          </div>
+        )}
+        {matched.filter((q) => q !== picked).map(renderQuestion)}
+        {!matched.length && (
+          <div className="tw-py-10 tw-text-center">
+            <h3>{savedOnly ? 'No saved questions match' : 'No matching questions'}</h3>
+            <p className="tw-mb-4 tw-text-sm">
+              {savedOnly
+                ? 'Use the bookmark beside any question to save it.'
+                : 'Try a different topic, title or difficulty.'}
+            </p>
+            <button className="soft" onClick={reset}>
+              Reset filters
+            </button>
+          </div>
         )}
         <div className="sources">
           <a href={directory[name].url} target="_blank" rel="noreferrer">

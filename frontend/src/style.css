@@ -1,36 +1,12 @@
 :root {
   font-family: Inter, Arial, sans-serif;
   color-scheme: light;
-  --bg: #f8f9fb;
-  --paper: #fff;
-  --ink: #202228;
-  --dim: #686e78;
-  --muted: #868b95;
-  --line: #e6e7eb;
-  --active: #fff2da;
-  --accent: #ffa116;
-  --warm: #9c5400;
-  --hero: #fff4df;
-  --shadow: 0 2px 3px #24201904;
   --side: 236px;
   --gap: 22px;
   --radius: 16px;
   color: var(--ink);
   background: var(--bg);
   font-synthesis: none;
-}
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #171819;
-  --paper: #202224;
-  --ink: #f4f4f2;
-  --line: #35373b;
-  --dim: #b9bac0;
-  --muted: #a7aab0;
-  --active: #40321d;
-  --warm: #ffc568;
-  --hero: #382f22;
-  --shadow: none;
 }
 * {
   box-sizing: border-box;
@@ -138,7 +114,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #4d8cdb;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 button:active:not(:disabled) {
@@ -413,7 +389,7 @@ header strong {
 .tinyline {
   width: 21px;
   height: 2px;
-  background: #f59e0b;
+  background: var(--accent);
 }
 .metrics {
   display: grid;
@@ -762,7 +738,7 @@ textarea {
 }
 input[type='radio'],
 input[type='checkbox'] {
-  accent-color: #e99013;
+  accent-color: var(--accent);
   width: 17px;
   height: 17px;
   flex-shrink: 0;

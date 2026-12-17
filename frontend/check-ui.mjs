@@ -37,6 +37,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1380, height: 920 },
     reducedMotion: 'no-preference',
+    colorScheme: 'dark',
   })
   page.on('pageerror', (e) => {
     errors.push(e.message)
@@ -53,6 +54,47 @@ try {
   const btn = (name) => page.getByRole('button', { name, exact: true }).first()
   const click = async (name) => btn(name).click()
   await page.goto(base)
+  await click('Settings')
+  await click('White')
+  await click('Clay')
+  await page.getByRole('switch', { name: 'Compact lists' }).click()
+  await page.getByRole('switch', { name: 'Reduce motion' }).click()
+  await page.reload()
+  await page.getByRole('heading', { name: 'Appearance' }).waitFor()
+  assert.deepEqual(
+    await page.evaluate(() => {
+      const { theme, tone, density, motion } = document.documentElement.dataset
+      return [theme, tone, density, motion]
+    }),
+    ['light', 'clay', 'compact', 'reduced'],
+  )
+  await snap('preferences')
+  await click('Company prep')
+  await page.getByLabel('Filter by topic').selectOption({ index: 1 })
+  const candidate = page.locator('.companyList .lcRow').first()
+  await candidate.getByRole('button', { name: /^Save / }).click()
+  await page.reload()
+  await click('Saved 1')
+  assert.equal(await page.locator('.companyList .lcRow').count(), 1)
+  await click('Saved 1')
+  await page.getByLabel('Sort questions').selectOption('difficulty')
+  await click('Pick a question')
+  await page.getByText('Your pick').waitFor()
+  await click('Dismiss')
+  await click('Settings')
+  await click('Restore defaults')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.locator('html[data-theme="light"]').waitFor({ state: 'attached' })
+  await click('Company prep')
+  await page.getByRole('heading', { name: /shortlist/ }).waitFor()
+  await snap('companies-white')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.locator('html[data-theme="dark"]').waitFor({ state: 'attached' })
+  await snap('companies-black')
+  await click('Daily practice')
+  console.log(
+    'System theme, accent, compact view, reduced motion, saved questions and topic filters passed',
+  )
   await click('Find 7')
   await page.getByText('Index 2 found').waitFor()
   await snap('path')
@@ -88,25 +130,43 @@ try {
   await page.getByRole('heading', { name: 'Mock interviews' }).waitFor()
   await snap('mock')
   await click('Start round')
+  await click('Next')
+  await click('Go to unanswered #1')
   for (let i = 0; i < 5; i++) {
     await page.getByRole('radio').first().check()
     await click(i === 4 ? 'Submit answers' : 'Next')
   }
   await page.getByText('Session complete').waitFor()
+  const missed = page.getByRole('button', { name: /^Missed ·/ })
+  if (await missed.count()) {
+    await missed.click()
+    assert.equal(await page.locator('.reviewAnswer .ok').count(), 0)
+    await click('All answers')
+    assert.equal(await page.locator('.reviewAnswer').count(), 5)
+  }
   await click('Done')
   await page.getByText('Attempts', { exact: true }).waitFor()
   console.log('Keyboard search, interview submission and saved result passed')
   await click('Light mode')
+  await click('Code Space')
+  await btn('Edit code and inputs').waitFor()
+  await snap('space-white')
+  await click('Help and settings')
+  await page.getByLabel('Show landscape').uncheck()
+  await click('Close help')
+  assert.equal(await page.locator('.nightSky').count(), 0)
+  await click('Back to CodePath')
   await click('My problems')
   await click('Add problem')
   await page.getByLabel('Problem title').fill('Two Sum')
   await click('Save problem')
-  await page.getByText('Two Sum', { exact: true }).waitFor()
+  await page.locator('.problem').getByText('Two Sum', { exact: true }).waitFor()
+  await page.getByLabel('Sort saved problems').selectOption('due')
   await click('Bookmarks')
   await click('Reset filters')
   await click('Bookmark problem')
   await click('Bookmarks')
-  await page.getByText('Two Sum', { exact: true }).waitFor()
+  await page.locator('.problem').getByText('Two Sum', { exact: true }).waitFor()
   await page.reload()
   await click('Daily practice')
   await page.locator('.chart button').last().click()
@@ -133,36 +193,44 @@ try {
   await page.getByText('Build my study plan', { exact: true }).waitFor()
   await click('Back to my workspace')
   console.log('Mobile round picker, source drawer and setup passed')
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 850 })
-    for (const id of [
-      'dashboard',
-      'interview',
-      'library',
-      'companies',
-      'analytics',
-      'revision',
-      'quiz',
-      'daily',
-      'plan',
-      'roadmap',
-      'settings',
-      'leetcode',
-      'space',
-    ]) {
-      await page.goto(base + '#' + id)
-      await page
-        .locator(id === 'space' ? '.cinema' : 'aside .selected')
-        .first()
-        .waitFor({ state: 'attached' })
-      await page.evaluate(
-        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-      )
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-      if (overflow > 1) errors.push(id + ': ' + width + ' overflow ' + overflow)
+  for (const mode of ['dark', 'light']) {
+    if (mode === 'light') await click('Light mode')
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 850 })
+      for (const id of [
+        'dashboard',
+        'interview',
+        'library',
+        'companies',
+        'analytics',
+        'revision',
+        'quiz',
+        'daily',
+        'plan',
+        'roadmap',
+        'settings',
+        'leetcode',
+        'space',
+      ]) {
+        await page.goto(base + '#' + id)
+        await page
+          .locator(id === 'space' ? '.cinema' : 'aside .selected')
+          .first()
+          .waitFor({ state: 'attached' })
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        )
+        if (width === 390 && id === 'companies') await snap('companies-mobile-' + mode)
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        )
+        if (overflow > 1) errors.push(id + ': ' + width + ' overflow ' + overflow)
+      }
     }
+    await page.goto(base + '#dashboard')
+    await btn('Search workspace').waitFor()
   }
-  console.log('65 responsive layouts checked', errors)
+  console.log('130 responsive layouts checked', errors)
   for (const file of [
     '../CodePath-Prep.html',
     '../CodePath-Space.html',

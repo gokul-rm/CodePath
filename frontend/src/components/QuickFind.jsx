@@ -69,7 +69,7 @@ export default function QuickFind({ groups, go, data, open, disabled }) {
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close()
         }}
-        className="tw-mx-auto tw-mt-[12dvh] tw-w-[min(560px,92vw)] tw-overflow-hidden tw-rounded-2xl tw-border tw-border-solid tw-border-edge tw-bg-surface tw-p-0 tw-text-text tw-shadow-2xl backdrop:tw-bg-slate-950/65 backdrop:tw-backdrop-blur-sm"
+        className="tw-mx-auto tw-mt-[12dvh] tw-w-[min(560px,92vw)] tw-overflow-hidden tw-rounded-2xl tw-border tw-border-solid tw-border-edge tw-bg-surface tw-p-0 tw-text-text tw-shadow-2xl backdrop:tw-bg-black/50 backdrop:tw-backdrop-blur-sm"
       >
         <div className="tw-flex tw-items-center tw-gap-3 tw-border-b tw-border-edge tw-p-4">
           <Search size={20} />

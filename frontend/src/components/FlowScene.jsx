@@ -79,7 +79,7 @@ function ArrayStrip({name,values,frame,previous,search,pos}) {
     const x=(active+0.5)*box.scrollWidth/size
     const gap=box.scrollWidth/size/2
     if(x-gap<box.scrollLeft || x+gap>box.scrollLeft+box.clientWidth)
-      box.scrollTo({left:x-box.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+      box.scrollTo({left:x-box.clientWidth/2,behavior:document.documentElement.dataset.motion==='reduced'?'instant':'smooth'})
   },[active,size])
   return <div className="flowArray">
     <div className="arrayTitle">

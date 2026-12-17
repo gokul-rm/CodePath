@@ -1,3 +1,4 @@
+import { AppearanceSettings } from '../components/Appearance'
 import { names } from '../utils/coach.js'
 import React, { useState } from 'react'
 import {
@@ -679,6 +680,7 @@ export function Profile({ page, data, offline, save, logout, busy, go }) {
       <PageTitle title="Study settings">
         {offline ? 'Local workspace · Saved in this browser when storage is available.' : u.email}
       </PageTitle>
+      <AppearanceSettings />
       <form className="panel stack" onSubmit={submit}>
         <label>
           Name

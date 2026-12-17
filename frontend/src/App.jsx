@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   LayoutDashboard,
   PanelsTopLeft,
@@ -12,8 +12,6 @@ import {
   ChartNoAxesColumn,
   Settings,
   Route,
-  Sun,
-  Moon,
   Plus,
   PanelLeft,
   ChevronsUpDown,
@@ -21,6 +19,7 @@ import {
   LoaderCircle,
   LogOut,
 } from 'lucide-react'
+import { AppearanceProvider, ThemeSwitch } from './components/Appearance'
 import QuickFind from './components/QuickFind'
 import { Brand } from './components/Desk'
 import { Home, Plan, Analytics, Goals, Profile } from './pages/Workspace'
@@ -61,19 +60,18 @@ const groups = [
   ['Progress', ['roadmap', 'Roadmap', Route], ['analytics', 'Study analytics', ChartNoAxesColumn]],
 ]
 const pages = Object.fromEntries([...groups.flatMap((g) => g.slice(1)), ['settings', 'Settings']])
-function themePref() {
-  try {
-    return localStorage.getItem('cp.view.v2') !== 'light'
-  } catch {
-    return true
-  }
+export default function App(props) {
+  return (
+    <AppearanceProvider>
+      <WorkspaceApp {...props} />
+    </AppearanceProvider>
+  )
 }
-export default function App({ api, offline = false, page, go }) {
+function WorkspaceApp({ api, offline = false, page, go }) {
   const [data, set] = useState(null),
     [error, fail] = useState(''),
     [busy, wait] = useState(false)
-  const [dark, toggle] = useState(themePref),
-    [menu, show] = useState(false),
+  const [menu, show] = useState(false),
     [compact, fold] = useState(false)
   const [modal, open] = useState(null),
     [toast, notify] = useState(''),
@@ -133,12 +131,6 @@ export default function App({ api, offline = false, page, go }) {
     const t = setTimeout(() => notify(''), 3000)
     return () => clearTimeout(t)
   }, [toast])
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    try {
-      localStorage.setItem('cp.view.v2', dark ? 'dark' : 'light')
-    } catch {}
-  }, [dark])
   useEffect(() => {
     const key = (e) => {
       if (e.key === 'Escape' && !busy) {
@@ -186,8 +178,6 @@ export default function App({ api, offline = false, page, go }) {
     api,
     offline,
     page,
-    dark,
-    toggle,
     menu,
     show,
     compact,
@@ -216,8 +206,6 @@ function StudyArea({
   api,
   offline,
   page,
-  dark,
-  toggle,
   menu,
   show,
   compact,
@@ -256,17 +244,7 @@ function StudyArea({
     notify,
     handleError: handle,
   })
-  if (coach.setup)
-    return (
-      <Onboard
-        coach={coach}
-        dark={dark}
-        toggle={toggle}
-        offline={offline}
-        logout={logout}
-        go={navigate}
-      />
-    )
+  if (coach.setup) return <Onboard coach={coach} offline={offline} logout={logout} go={navigate} />
   const stats = summarize(data),
     { user, day } = data
   const ctx = {
@@ -380,17 +358,15 @@ function StudyArea({
               open={open}
               disabled={!!(modal || test || menu)}
             />
-            <button className="date" onClick={() => navigate('companies')}>
+            <button
+              className="date"
+              hidden={p === 'companies'}
+              onClick={() => navigate('companies')}
+            >
               <Building2 /> {coach.target || 'Choose company'}
             </button>
             <i className="rule" />
-            <button
-              className="icon"
-              aria-label={dark ? 'Light mode' : 'Dark mode'}
-              onClick={() => toggle(!dark)}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
+            <ThemeSwitch />
             {['library', 'revision'].includes(p) ? (
               <button
                 className="primary"
@@ -426,7 +402,7 @@ function StudyArea({
       <div
         aria-label="Quick navigation"
         role="navigation"
-        className="tw-fixed tw-inset-x-0 tw-bottom-0 tw-z-10 tw-grid tw-grid-cols-4 tw-border-t tw-border-edge tw-bg-white/95 tw-px-2 tw-pb-[env(safe-area-inset-bottom)] tw-backdrop-blur-xl min-[901px]:tw-hidden dark:tw-bg-[#101b2d]/95"
+        className="tw-fixed tw-inset-x-0 tw-bottom-0 tw-z-10 tw-grid tw-grid-cols-4 tw-border-t tw-border-edge tw-bg-surface tw-px-2 tw-pb-[env(safe-area-inset-bottom)] tw-backdrop-blur-xl min-[901px]:tw-hidden"
       >
         {[
           ['dashboard', 'Today', LayoutDashboard],
@@ -509,8 +485,9 @@ function Auth({ api, execute, error, busy, sign, fail }) {
   return (
     <div className="tw-mx-auto tw-grid tw-min-h-dvh tw-max-w-[1200px] tw-items-center tw-gap-8 tw-p-5 md:tw-grid-cols-[1.18fr_1fr] md:tw-p-10">
       <div className="nightPanel tw-flex tw-min-h-52 tw-flex-col tw-justify-end tw-p-7 md:tw-min-h-[580px] md:tw-p-12">
-        <div className="tw-mb-auto">
+        <div className="between tw-mb-auto">
           <Brand />
+          <ThemeSwitch />
         </div>
         <h2 className="tw-mt-12 tw-max-w-sm tw-text-4xl tw-font-bold tw-tracking-tight md:tw-text-5xl">
           Follow your code, step by step.

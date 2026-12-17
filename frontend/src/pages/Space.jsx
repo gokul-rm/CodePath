@@ -1,3 +1,4 @@
+import { ThemeSwitch, useAppearance } from '../components/Appearance'
 import React, { useEffect, useRef, useState, useMemo } from 'react'
 import {
   Play,
@@ -54,14 +55,12 @@ function Timeline({ frames, pos, search, onSelect }) {
         <button
           key={i}
           aria-current={pos === i ? 'step' : undefined}
-          className="tw-mb-1 tw-flex tw-w-full tw-justify-start tw-rounded-xl tw-p-3 tw-text-left aria-[current=step]:tw-bg-[#473322] aria-[current=step]:!tw-text-orange-200"
+          className="tw-mb-1 tw-flex tw-w-full tw-justify-start tw-rounded-xl tw-p-3 tw-text-left aria-[current=step]:tw-bg-tint aria-[current=step]:!tw-text-highlight"
           onClick={() => onSelect(i)}
         >
-          <span className="tw-w-7 tw-shrink-0 tw-font-mono tw-text-xs tw-text-slate-400">
-            {i + 1}
-          </span>
+          <span className="tw-w-7 tw-shrink-0 tw-font-mono tw-text-xs tw-text-muted">{i + 1}</span>
           <span className="tw-min-w-0 tw-flex-1 tw-whitespace-normal tw-break-words">{title}</span>
-          <span className="tw-font-mono tw-text-xs tw-text-blue-200">L{line}</span>
+          <span className="tw-font-mono tw-text-xs tw-text-muted">L{line}</span>
         </button>
       ))}
     </div>
@@ -119,6 +118,7 @@ function Listing({ code, line, frames, pos, onSelect }) {
 }
 
 export default function Space({ snippet, clearSnippet, go, searchTarget }) {
+  const { prefs, change, quiet, osQuiet } = useAppearance()
   const first = useMemo(() => {
     const example = examples[0]
     return searchTarget == null
@@ -134,9 +134,7 @@ export default function Space({ snippet, clearSnippet, go, searchTarget }) {
   const [input, enter] = useState(snippet ? suggestInputs(snippet) : first.input)
   const [frames, setFrames] = useState(() => (snippet ? [] : trace(first.code, first.input)))
   const [pos, seek] = useState(snippet ? 0 : searchTarget == null ? 6 : 4)
-  const [playing, play] = useState(
-    () => !snippet && !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [playing, play] = useState(() => !snippet && !quiet)
   const [speed, setSpeed] = useState(1)
   const [issue, warn] = useState('')
   const [editing, edit] = useState(!!snippet)
@@ -151,7 +149,9 @@ export default function Space({ snippet, clearSnippet, go, searchTarget }) {
   const [picker, setPicker] = useState(false)
   const [help, setHelp] = useState(false)
   const [errorBar, setErrorBar] = useState('')
-  const [quiet, setQuiet] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    if (quiet) play(false)
+  }, [quiet])
   const passes = useMemo(
     () =>
       frames.reduce((a, f, i) => {
@@ -337,7 +337,7 @@ export default function Space({ snippet, clearSnippet, go, searchTarget }) {
       ref={stage}
       style={{ '--travel': 0.69 / speed + 's', '--percent': (100 * pos) / Math.max(1, end) + '%' }}
     >
-      <NightSky />
+      {prefs.scenery && <NightSky />}
       <div className="filmBar">
         <div className="filmBrand">
           <button aria-label="Back to CodePath" title="Back to CodePath" onClick={leave}>
@@ -443,12 +443,12 @@ export default function Space({ snippet, clearSnippet, go, searchTarget }) {
           {source && (
             <section className="filmDrawer">
               <div className="between">
-                <div className="tw-flex tw-rounded-xl tw-bg-slate-950/60 tw-p-1">
+                <div className="tw-flex tw-rounded-xl tw-bg-raised tw-p-1">
                   {['Source', 'Steps'].map((label, i) => (
                     <button
                       key={label}
                       aria-pressed={history === !!i}
-                      className="tw-rounded-lg tw-px-3 tw-py-2 aria-pressed:tw-bg-slate-700"
+                      className="tw-rounded-lg tw-px-3 tw-py-2 aria-pressed:tw-bg-surface"
                       onClick={() => showHistory(!!i)}
                     >
                       {label}
@@ -746,9 +746,26 @@ export default function Space({ snippet, clearSnippet, go, searchTarget }) {
               <kbd>→</kbd> Step <kbd>F</kbd> Full screen
             </div>
             <label className="choice">
-              <input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={quiet}
+                disabled={osQuiet}
+                onChange={(e) => change({ quiet: e.target.checked })}
+              />
               Reduce motion and start paused
             </label>
+            <label className="choice">
+              <input
+                type="checkbox"
+                checked={prefs.scenery}
+                onChange={(e) => change({ scenery: e.target.checked })}
+              />
+              Show landscape
+            </label>
+            <div className="between">
+              <strong>Theme</strong>
+              <ThemeSwitch />
+            </div>
             <details>
               <summary>Supported code and privacy</summary>
               <p>

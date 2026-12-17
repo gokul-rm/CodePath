@@ -22,7 +22,7 @@ Open **CodePath-Space.html** for the full-window visualiser. It includes the com
 
 **Code Space** opens on a live binary search comparison. Select a number to run a new search, or choose another example from the menu at the top. Animation shows the data moving, and Flowchart shows the current operation and its outcomes. Both views follow the same timeline. Press F to toggle full screen, Space to play or pause, and the left or right arrow key to step when the scene has focus. The settings menu includes a reduced-motion option. The sky illustration, fonts and simulation are bundled in each HTML file. The moving lines connect input values to a decision or operation. The green path is the chosen outcome, and the dashed path is skipped. Watch the pointer labels and remaining range as the search narrows. Use **Restart** to replay from the first input, the pass menu to jump between iterations, and **Code** to see the current source line. Click an executed line to jump to its next visit, or choose **Steps** to explore the execution history. Select **Paste code**, paste a single Java or JavaScript function and check the suggested inputs. Select **Visualise code**. Play, pause, move one step at a time or scrub to any step. You can also transfer a snippet from **Solution review**. This local simulator supports numeric and boolean expressions, flat arrays, simple loops and branches. It has no access to host functions. Classes with multiple methods, recursion, strings and arbitrary library calls are outside its scope. Arrays are limited to 100 items and a trace to 1,000 steps, with additional work and memory bounds. Treat the trace as a learning aid. Verify the solution with a compiler or test runner.
 
-**Mock interviews** offers a ten-minute mixed round or a five-minute topic round. Each has five questions. Completed mixed rounds rotate through 50 distinct scenarios before repeating. Each answer includes a rationale and a follow-up for spoken practice. Only the selected options count toward the score.
+**Mock interviews** offers a ten-minute mixed round or a five-minute topic round. Each has five questions. Completed mixed rounds rotate through 50 distinct scenarios before repeating. Each answer includes a rationale and a follow-up for spoken practice. Use the unanswered question shortcut to return to a skipped question. After grading, choose **Missed** to focus on mistakes. Only the selected options count toward the score.
 
 See [verification and release limits](docs/04-VERIFICATION.md) before hosting the server.
 
@@ -38,7 +38,11 @@ For **automatic source review**, enable **Auto-review** on the extension dashboa
 
 ## Appearance
 
-CodePath starts in dark mode. Use the sun or moon in the header to change the theme. The browser remembers your choice when local storage is available. On Profile analysis, select a topic or use Practise now to open a daily set. Switch between Most solved and Priority to compare your most practised topics with topics relevant to your target company. The sync indicator opens the latest connection details.
+New workspaces follow your system theme. Use the header to switch between white and black, or open **Settings → Appearance** to choose **White**, **Black** or **System**. Choose a Forest, Clay, Ochre or Ink accent. Compact lists fit more questions on screen. Reduce motion starts visualisations paused. The Code Space landscape can be turned off independently. Your browser remembers these choices when local storage is available.
+
+In **Company prep**, combine topic, difficulty and text filters, sort questions or use **Pick a question** to select from your current results. Bookmark questions to revisit with **Saved**. This list stays in your browser and is separate from solved problems.
+
+On Profile analysis, select a topic or use Practise now to open a daily set. Switch between Most solved and Priority to compare your most practised topics with topics relevant to your target company. The sync indicator opens the latest connection details.
 
 ## Try the app
 
@@ -119,7 +123,7 @@ Start with [the first lesson](docs/01-FIRST-LESSON.md). Then use [the feature gu
 ## What is connected
 
 - Register, log in and log out through Spring Security. BCrypt stores password hashes. A signed JWT identifies each account. Logging out ends all current sessions for that account.
-- Save, edit, bookmark, search, filter, review and delete solved problems. JSON import accepts a list of 1 to 200 entries. See the expandable example inside the library.
+- Save, edit, bookmark, search, filter, review and delete solved problems. Sort by solve date, next review or title. JSON import accepts a list of 1 to 200 entries. See the expandable example inside the library.
 - Review intervals are 1, 3, 7, 15, 30 and 60 days. Recall is self-reported. Notes stay hidden until you request them.
 - Java recommendations prioritise due topics, low accuracy, recent mistakes and your selected focus when a matching exercise exists. Seven coding exercises include four test cases each. The bank contains ten scenarios per topic. Each mixed round draws one from each topic.
 - SQL and OOP practice use multiple choice. Mock interviews are timed technical knowledge checks. Explanations come from the question bank. No model or speech evaluation is involved.

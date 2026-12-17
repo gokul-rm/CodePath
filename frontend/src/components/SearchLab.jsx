@@ -1,3 +1,4 @@
+import { useAppearance } from './Appearance'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Pause, Play, RotateCcw, Orbit } from 'lucide-react'
 import { examples } from '../utils/examples'
@@ -25,9 +26,13 @@ const edges = [
 ]
 
 export default function SearchLab({ explore }) {
+  const { quiet } = useAppearance()
   const [target, choose] = useState(initial)
   const [step, move] = useState(0)
-  const [playing, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [playing, play] = useState(!quiet)
+  useEffect(() => {
+    if (quiet) play(false)
+  }, [quiet])
   const path = useMemo(
     () =>
       trace(example.code, JSON.stringify({ nums, target }))
@@ -49,11 +54,11 @@ export default function SearchLab({ explore }) {
   }
   return (
     <section
-      className="nightPanel tw-grid tw-items-center tw-gap-2 tw-p-5 sm:tw-px-8 md:tw-grid-cols-[.95fr_1.05fr] lg:tw-px-9"
+      className="nightPanel searchLab tw-grid tw-items-center tw-gap-2 tw-p-5 sm:tw-px-8 md:tw-grid-cols-[.95fr_1.05fr] lg:tw-px-9"
       aria-label="Interactive binary search"
     >
       <div className="tw-min-w-0 tw-py-1 sm:tw-py-3">
-        <div className="tw-flex tw-items-center tw-gap-2 tw-text-[11px] tw-font-bold tw-uppercase tw-tracking-[.17em] tw-text-orange-300">
+        <div className="tw-flex tw-items-center tw-gap-2 tw-text-[11px] tw-font-bold tw-uppercase tw-tracking-[.17em] tw-text-highlight">
           <Orbit size={17} />
           Code Space
         </div>
@@ -85,7 +90,7 @@ export default function SearchLab({ explore }) {
                     x2={nodes[b][0]}
                     y2={nodes[b][1]}
                     vectorEffect="non-scaling-stroke"
-                    stroke="#7394c5"
+                    stroke="var(--muted)"
                     strokeWidth="1.5"
                     strokeDasharray="4 4"
                   />
@@ -95,7 +100,7 @@ export default function SearchLab({ explore }) {
                       y1={nodes[a][1]}
                       x2={nodes[b][0]}
                       y2={nodes[b][1]}
-                      stroke="#ffc170"
+                      stroke="var(--accent)"
                       strokeWidth="1.05"
                       pathLength="1"
                       strokeDasharray="1"
@@ -121,14 +126,14 @@ export default function SearchLab({ explore }) {
                   transform: 'translate(-50%,-50%)',
                 }}
                 className={
-                  'tw-absolute tw-h-[clamp(34px,4vw,48px)] tw-w-[clamp(34px,4vw,48px)] tw-rounded-full tw-border tw-border-solid tw-font-mono tw-text-base tw-font-bold tw-transition-all tw-duration-500 hover:tw-border-white hover:tw-ring-4 hover:tw-ring-white/20 ' +
+                  'tw-absolute tw-h-[clamp(34px,4vw,48px)] tw-w-[clamp(34px,4vw,48px)] tw-rounded-full tw-border tw-border-solid tw-font-mono tw-text-base tw-font-bold tw-transition-all tw-duration-500 hover:tw-border-highlight hover:tw-ring-4 hover:tw-ring-[var(--active)] ' +
                   (active
                     ? found
-                      ? 'tw-border-emerald-100 tw-bg-emerald-300 tw-text-emerald-950 tw-shadow-[0_0_28px_#58efb58c]'
-                      : 'tw-border-orange-100 tw-bg-orange-300 tw-text-orange-950 tw-shadow-[0_0_28px_#ffb25785]'
+                      ? 'tw-border-brand tw-bg-brand tw-text-[var(--on-brand)] tw-ring-4 tw-ring-[var(--active)]'
+                      : 'tw-border-text tw-bg-text tw-text-ground'
                     : seen
-                      ? 'tw-border-orange-300 tw-bg-[#352b26] tw-text-orange-200'
-                      : 'tw-border-[#6683ae] tw-bg-[#142746] tw-text-blue-50')
+                      ? 'tw-border-highlight tw-bg-tint tw-text-highlight'
+                      : 'tw-border-edge tw-bg-surface tw-text-text tw-shadow-sm')
                 }
               >
                 {v}
@@ -136,14 +141,14 @@ export default function SearchLab({ explore }) {
             )
           })}
         </div>
-        <div className="tw-flex tw-min-h-10 tw-items-center tw-justify-center tw-gap-3 tw-rounded-xl tw-border tw-border-solid tw-border-white/15 tw-bg-[#060f21]/75 tw-px-3 tw-text-sm tw-backdrop-blur-md">
-          <span className="tw-text-slate-300">
+        <div className="tw-flex tw-min-h-10 tw-items-center tw-justify-center tw-gap-3 tw-rounded-xl tw-border tw-border-solid tw-border-edge tw-bg-surface tw-px-3 tw-text-sm tw-backdrop-blur-md">
+          <span className="tw-text-muted">
             Find <b>{target}</b>
           </span>
-          <span className="tw-h-4 tw-w-px tw-bg-white/25" />
+          <span className="tw-h-4 tw-w-px tw-bg-edge" />
           <span
             key={current}
-            className="tw-font-mono tw-text-orange-200 motion-safe:tw-animate-enter"
+            className="tw-font-mono tw-text-highlight motion-safe:tw-animate-enter"
           >
             {found
               ? 'Index ' + current + ' found'
@@ -152,7 +157,7 @@ export default function SearchLab({ explore }) {
                 : nums[current] + ' > ' + target + ' → left'}
           </span>
           <button
-            className="tw-h-9 tw-w-8 tw-text-white"
+            className="tw-h-9 tw-w-8 tw-text-text"
             aria-label={found ? 'Replay search' : playing ? 'Pause search' : 'Resume search'}
             onClick={() => {
               if (found) {

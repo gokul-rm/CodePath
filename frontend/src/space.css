@@ -1,14 +1,9 @@
 .codeSpace {
   --mono: 'Cascadia Code', Consolas, monospace;
-  --mint: #0b775d; --sky:#315ab0; --wire:#b6c3cd;
-  --canvas: #f7f9fb; --node:#fff; --mutedNode:#e6eaf0;
-  --grid: #cfd9e577; --honey:#ab5a04;
+  --mint:var(--easy); --sky:var(--accent); --wire:var(--muted);
+  --canvas:var(--bg); --node:var(--paper); --mutedNode:var(--lift);
+  --grid:var(--line); --honey:var(--medium);
   max-width:1210px; margin:auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr)
-}
-[data-theme=dark] .codeSpace {
-  --mint:#69e0be; --sky:#a1baff; --wire:#505867;
-  --canvas:#12161c; --node:#202734; --mutedNode:#1b2029;
-  --grid:#57668133; --honey:#ffc175;
 }
 .wrap:has(.codeSpace) {padding-top:18px}
 .flowToolbar,.spaceControls,.seekBar,.transport,.flowTag,.arrayTitle,.arrayTitle span,.registers,.registers div,.passTrack,.flowFormula {display:flex; align-items:center}

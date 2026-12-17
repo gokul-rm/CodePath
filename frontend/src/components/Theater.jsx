@@ -36,7 +36,7 @@ function Tiles({name,values,frame,previous,search,pos,retarget,inspect}) {
     const x=(current+.5)*el.scrollWidth/n
     const pad=el.scrollWidth/n*.6
     if(x-pad<el.scrollLeft || x+pad>el.scrollLeft+el.clientWidth)
-      el.scrollTo({left:x-el.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+      el.scrollTo({left:x-el.clientWidth/2,behavior:document.documentElement.dataset.motion==='reduced'?'instant':'smooth'})
   },[current,n])
   if(!n)return <div className="emptyArray">{name} = [ ]</div>
   return <div className="tileScroll" ref={box}>

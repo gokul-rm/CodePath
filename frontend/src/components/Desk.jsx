@@ -14,7 +14,7 @@ export function Brand() {
         strokeWidth="4.2"
       >
         <path stroke="currentColor" d="M11 9 3 18l8 9M29 9l8 9-8 9" />
-        <path stroke="#ff9e12" d="m23.5 4-7 28" />
+        <path stroke="var(--accent)" d="m23.5 4-7 28" />
       </svg>
       CodePath
     </div>
