@@ -19,7 +19,7 @@ import { formatTime, nice } from '../utils/study'
 const kinds = {
   SQL: ['SQL practice', Database, 'green', 'Joins, aggregation and filters'],
   OOP: ['OOP quiz', Layers, 'blue', 'Interfaces, polymorphism and design'],
-  Mock: ['Mixed technical interview', Mic, 'amber', 'Five technical questions'],
+  Mock: ['Mixed technical interview', Mic, 'amber', 'One scenario from each topic'],
   Java: ['Java & Spring Boot', BookOpen, 'rose', 'Collections, services and persistence'],
   Systems: [
     'Computer science fundamentals',
@@ -67,12 +67,11 @@ export function Practice({ data, page, start }) {
         </section>
       </div>
     )
-  const list = page === 'quiz' ? ['SQL', 'OOP'] : ['Mock', 'DSA', 'Java', 'Systems', 'SQL']
+  const list = page === 'quiz' ? ['SQL', 'OOP'] : ['Mock', 'DSA', 'Java', 'Systems', 'SQL', 'OOP']
   return (
     <div className="stack">
       <PageTitle title={page === 'quiz' ? 'SQL & OOP practice' : 'Mock interviews'}>
-        Choose a timed multiple-choice round. You’ll see the reasoning for each answer after
-        submission.
+        Solve five real-world scenarios. After each round, review the reasoning and practise a follow-up aloud.
       </PageTitle>
       <div className="grid2 top">
         <section className="panel list">
@@ -136,7 +135,8 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
     [time, tick] = useState(test.seconds)
   const [language, select] = useState('Java'),
     [code, write] = useState(''),
-    sent = useRef(false)
+    sent = useRef(false),
+    container = useRef(null)
   const q = questions[index],
     key = 'cp.draft.' + (data.user.id || 'local') + '.' + exercise?.title + '.' + language
   useEffect(() => {
@@ -175,13 +175,16 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
     return () => clearInterval(t)
   }, [until, grade])
   useEffect(() => {
-    if (!time && !grade && !exercise) finish()
-  }, [time])
+    if (!time && !grade && !exercise && !busy && !error) finish()
+  }, [time, busy, error, grade])
+  useEffect(() => {
+    if (container.current) container.current.scrollTop = 0
+  }, [grade, index])
   function close() {
     if (grade || !time || confirm('End this session without a score?')) leave()
   }
   return (
-    <div className="session">
+    <div className="session" ref={container} role="dialog" aria-modal="true" aria-label="Practice session">
       <div className="exam stack">
         <div className="between">
           <strong>{exercise?.title || kinds[kind][0]}</strong>
@@ -195,7 +198,10 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
             </button>
           </div>
         </div>
-        {error && <p className="warn">{error}</p>}
+        {error && <p role="alert" className="warn">{error}</p>}
+        {error && !time && !grade && !exercise && (
+          <button className="soft" disabled={busy} onClick={finish}>Retry submission</button>
+        )}
         {grade ? (
           <section className="panel stack">
             <small>Session complete</small>
@@ -214,7 +220,8 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
               </>
             ) : (
               questions.map((item, i) => (
-                <div className="line" key={i}>
+                <div className="line reviewAnswer" key={i}>
+                  <small>{item.topic} · {answers[i] === -1 ? 'Skipped' : answers[i] === grade.feedback[i].answer ? 'Correct' : 'Review'}</small>
                   <strong>
                     {i + 1}. {item.prompt}
                   </strong>
@@ -222,7 +229,8 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                     Your answer — {item.options[answers[i]] || 'Skipped'}
                   </p>
                   <p>Correct answer — {item.options[grade.feedback[i].answer]}</p>
-                  <small>{grade.feedback[i].explanation}</small>
+                  <p>{grade.feedback[i].explanation}</p>
+                  <p className="followUp"><b>Follow-up</b> {grade.feedback[i].followUp}</p>
                 </div>
               ))
             )}
@@ -297,12 +305,13 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                 </button>
               ))}
             </div>
-            <h2>{q.prompt}</h2>
+            <div><small>{q.topic} · Question {index + 1} of {questions.length}</small>
+            <h2 style={{marginTop:8}}>{q.prompt}</h2></div>
             {q.options.map((text, i) => (
               <label className="choice option" key={i}>
                 <input
                   type="radio"
-                  name="choice"
+                  name="choice" value={i}
                   checked={answers[index] === i}
                   disabled={!time || busy}
                   onChange={() => choose(answers.map((a, j) => (j === index ? i : a)))}
@@ -311,7 +320,7 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
               </label>
             ))}
             <div className="between">
-              <button className="soft" disabled={index === 0} onClick={() => focus(index - 1)}>
+              <button className="soft" disabled={busy || index === 0} onClick={() => focus(index - 1)}>
                 Previous
               </button>
               {index === questions.length - 1 ? (

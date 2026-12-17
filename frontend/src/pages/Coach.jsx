@@ -215,6 +215,10 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
           >
             {c.linked ? 'Back to my workspace' : 'Browse company questions first'}
           </button>
+          {!c.linked && <div className="between wraprow">
+            <button className="soft" type="button" disabled={c.syncing} onClick={() => { c.back(); go('space') }}>Code Space</button>
+            <button className="soft" type="button" disabled={c.syncing} onClick={() => { c.back(); go('interview') }}>Mock interviews</button>
+          </div>}
         </form>
       </div>
     </div>
@@ -522,7 +526,7 @@ function CountBar({ coach: c }) {
     </div>
   )
 }
-export function CoachHome({ coach: c, go }) {
+export function CoachHome({ coach: c, go, openSpace }) {
   const { plan } = c,
     review = plan.tasks.filter((t) => t.type === 'review'),
     related = review.filter((q) => q.topic === plan.topic).length
@@ -602,7 +606,7 @@ export function CoachHome({ coach: c, go }) {
               </small>
             </div>
           </section>
-          <SubmissionReview coach={c} />
+          <SubmissionReview coach={c} openSpace={openSpace} />
           <section className="panel more">
             <h2>History coverage</h2>
             <p>
@@ -809,7 +813,7 @@ function Breakdown({ coach: c }) {
     </section>
   )
 }
-export function ProfileReview({ coach: c, go }) {
+export function ProfileReview({ coach: c, go, openSpace }) {
   const [limit, show] = useState(6)
   if (!c.linked)
     return (
@@ -864,7 +868,7 @@ export function ProfileReview({ coach: c, go }) {
       <div className="profileStats lowerStats">
         <TopicsPanel coach={c} go={go} full />
         <div className="stack">
-          <SubmissionReview coach={c} />
+          <SubmissionReview coach={c} openSpace={openSpace} />
           <section className="panel activityList">
             <div className="between">
               <h2>Recent submissions</h2>

@@ -19,15 +19,21 @@ public class AssessmentService {
     private final StudyService study;
     private final Clock clock;
     private int limit(String kind) { return "Daily".equals(kind)?1200:"Mock".equals(kind)?600:300; }
-    public record Prompt(String prompt,List<String> options) {}
+    public record Prompt(String prompt,List<String> options,String topic) {}
     public record ExerciseView(String title,String topic,String prompt,List<String> example) {}
     public record Session(Long id,String kind,int seconds,List<Prompt> questions,ExerciseView exercise) {}
-    public record Feedback(int answer,String explanation) {}
+    public record Feedback(int answer,String explanation,String followUp) {}
     public record Grade(int score,int total,List<Feedback> feedback,List<JudgeClient.Check> checks,String tip) {}
     public Session start(User user,String kind) {
         var a=new Attempt();
         a.setUser(user); a.setKind(kind); a.setDay(LocalDate.now(clock));
-        var questions=bank.quizzes.getOrDefault(kind,List.of()).stream().map(q->new Prompt(q.prompt(),q.options())).toList();
+        List<Prompt> questions = List.of();
+        if (!"Daily".equals(kind)) {
+            var round = bank.round(kind, attempts.countByUserIdAndKindAndFinishedTrue(user.getId(),kind));
+            a.setSubmission(bank.snapshot(round));
+            questions = round.stream().map(item -> new Prompt(item.question().prompt(),
+                    item.question().options(), item.topic())).toList();
+        }
         ExerciseView task=null;
         a.setTopic(kind);
         if("Daily".equals(kind)){
@@ -55,14 +61,18 @@ public class AssessmentService {
             a.setSubmission(input.code()); a.setLanguage(input.language()); tip=task.tip();
             score=(int)checks.stream().filter(JudgeClient.Check::passed).count();
         } else {
-            var qs=bank.quizzes.get(a.getKind());
+            if (a.getSubmission() == null) throw new ResponseStatusException(CONFLICT,"This round has changed. Please restart.");
+            var qs=bank.restore(a.getSubmission());
             if(input.answers()==null||input.answers().size()!=qs.size())throw new ResponseStatusException(BAD_REQUEST,"Check the answer count.");
             for(int i=0;i<qs.size();i++){
-                var q=qs.get(i);
+                var q=qs.get(i).question();
+                if(input.answers().get(i)<-1 || input.answers().get(i)>=q.options().size())
+                    throw new ResponseStatusException(BAD_REQUEST,"Invalid answer.");
                 if(input.answers().get(i)==q.answer())score++;
-                feedback.add(new Feedback(q.answer(),q.explanation()));
+                feedback.add(new Feedback(q.answer(),q.explanation(),q.followUp()));
             }
         }
+        if (!"Daily".equals(a.getKind())) a.setSubmission(null);
         a.setScore(score); a.setTotal(feedback.size()+checks.size()); a.setFinished(true); a.setSeconds(elapsed);
         a.setDay(LocalDate.now(clock));
         attempts.save(a);

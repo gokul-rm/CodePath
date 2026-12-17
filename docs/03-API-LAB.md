@@ -53,7 +53,7 @@ POST /tests/{id}/submit
 {"answers":[1,2,0,1,2]}
 ```
 
-Each index starts at zero. A skipped question is -1. The sample answers apply to the SQL set. Daily code submissions require a configured isolated runner and a body with language and code. Do not include any secrets in the solution.
+Each index starts at zero. A skipped question is -1. The sample shows the body shape. Use the question and option order returned for the current session. Both are shuffled. Daily code submissions require a configured isolated runner and a body with language and code. Do not include any secrets in the solution.
 
 ## 5. Check the account boundary
 

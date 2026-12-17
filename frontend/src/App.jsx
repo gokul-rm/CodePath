@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import {
   LayoutDashboard,
+  PanelsTopLeft,
   CalendarCheck,
   BookOpen,
   History,
@@ -37,6 +38,8 @@ import { useCoach } from './hooks/useCoach'
 import { Onboard, CoachHome, Company, ProfileReview } from './pages/Coach'
 import './coach.css'
 import './theme.css'
+import Space from './pages/Space'
+import './space.css'
 
 const groups = [
   [
@@ -50,6 +53,7 @@ const groups = [
     ['plan', 'Study checklist', CalendarCheck],
     ['library', 'My problems', BookOpen],
     ['revision', 'Recall practice', History],
+    ['space', 'Code Space', PanelsTopLeft],
     ['daily', 'Timed editor', CodeXml],
     ['interview', 'Mock interviews', Mic],
     ['quiz', 'SQL & OOP', Layers],
@@ -235,6 +239,7 @@ function StudyArea({
   logout,
   handle,
 }) {
+  const [snippet, setSnippet] = useState(null)
   const coach = useCoach({
     api,
     data,
@@ -261,6 +266,9 @@ function StudyArea({
     coach,
     data,
     stats,
+    snippet,
+    openSpace(code) { setSnippet(code); navigate('space') },
+    clearSnippet() { setSnippet(null) },
     offline,
     open,
     save,
@@ -274,7 +282,8 @@ function StudyArea({
     fetchData,
     error,
   }
-  const p = pages[page] ? page : 'dashboard'
+  const p = Object.hasOwn(pages, page) ? page : 'dashboard'
+  if (p === 'space') return <Space {...ctx} />
   const Content =
     {
       dashboard: coach.linked ? CoachHome : Home,

@@ -1,0 +1,192 @@
+.codeSpace {
+  --mono: 'Cascadia Code', Consolas, monospace;
+  --mint: #0b775d; --sky:#315ab0; --wire:#b6c3cd;
+  --canvas: #f7f9fb; --node:#fff; --mutedNode:#e6eaf0;
+  --grid: #cfd9e577; --honey:#ab5a04;
+  max-width:1210px; margin:auto; display:grid; gap:16px; grid-template-columns:minmax(0,1fr)
+}
+[data-theme=dark] .codeSpace {
+  --mint:#69e0be; --sky:#a1baff; --wire:#505867;
+  --canvas:#12161c; --node:#202734; --mutedNode:#1b2029;
+  --grid:#57668133; --honey:#ffc175;
+}
+.wrap:has(.codeSpace) {padding-top:18px}
+.flowToolbar,.spaceControls,.seekBar,.transport,.flowTag,.arrayTitle,.arrayTitle span,.registers,.registers div,.passTrack,.flowFormula {display:flex; align-items:center}
+.flowToolbar {gap:10px;flex-wrap:wrap}
+.codeSpace button {white-space:nowrap}
+.codeSpace button svg,.spaceControls svg {width:17px;height:17px}
+.flowToolbar select {width:auto; flex:1; max-width:340px; margin-right:auto; font-weight:600; text-overflow:ellipsis}
+.flowToolbar button.soft,.flowToolbar button.primary {padding:9px 14px; gap:7px}
+.flowToolbar button[aria-pressed=true] {color:var(--warm); background:var(--active);border-color:var(--warm)}
+.flowLayout {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.flowStage.panel {padding:0; overflow:hidden; container-type:inline-size}
+.flowStage {--inset:clamp(15px,2.2vw,30px)}
+.flowStage .transport {padding:12px var(--inset);gap:22px;border-bottom:1px solid var(--line);justify-content:space-between;background:var(--paper)}
+.spaceControls {gap:7px}
+.spaceControls .primary {min-width:102px;min-height:39px;padding:8px 12px}
+.spaceControls .icon {width:34px;height:36px;border-radius:8px}
+.spaceControls select {width:80px;padding-left:10px;min-height:36px;padding-block:5px;font-size:.875rem}
+.seekBar {min-width:120px;gap:14px; flex:1}
+.seekBar small {white-space:nowrap;font:500 .89rem var(--mono)}
+.codeSpace .seekBar input[type=range] {appearance:auto;cursor:pointer; padding:0;min-height:18px;height:18px;margin:0;border:0;background:none;accent-color:var(--accent)}
+.flowNarrative {padding:16px var(--inset) 17px;overflow-wrap:anywhere}
+.flowTag {gap:16px; margin-bottom:7px}
+.flowTag span {font-size:.85rem;font-weight:600;display:inline-flex;gap:7px;align-items:center;color:var(--dim)}
+.flowTag span:first-child {color:var(--warm)}
+.flowNarrative h2 {font-size:clamp(1.22rem,3.1cqw,1.52rem);line-height:1.23;letter-spacing:-.035em}
+.flowNarrative p {margin-top:5px;line-height:1.45;font-size:1rem;max-width:92ch}
+.flowCanvas {
+  background-color:var(--canvas);background-image:radial-gradient(var(--grid) 1px, transparent 1.3px);
+  background-size:16px 16px; border-block:1px solid var(--line);
+  padding:16px var(--inset); display:grid; justify-items:center; grid-template-columns:minmax(0,1fr);
+}
+.flowCanvas > * {width:min(100%,850px); min-width:0}
+.arrayTitle {gap:10px;font-family:var(--mono);overflow-wrap:anywhere}
+.arrayTitle small {font-family:Inter,sans-serif;white-space:nowrap}
+.arrayTitle span {margin-left:auto;font:500 .86rem Inter,sans-serif;color:var(--dim);gap:9px}
+.arrayTitle span b {color:var(--sky);font:600 1.03rem var(--mono)}
+.stripScroll {overflow-x:auto;scrollbar-width:thin}
+.flowStrip {display:grid;position:relative;padding:8px 0 calc(53px + var(--extra));justify-content:center}
+.flowSlot {text-align:center;font-family:var(--mono);margin-inline:3px;transition:opacity .5s,filter .5s;min-width:0}
+.flowSlot span {display:block;font-size:.84rem;color:var(--muted);margin-bottom:4px;line-height:18px}
+.flowSlot b {display:grid;place-items:center;margin:auto;height:clamp(44px,7cqw,60px);background:var(--node);border:1px solid var(--wire);border-radius:10px;color:var(--ink);font-size:clamp(1rem,3cqw,1.35rem);transition:background .4s,border-color .4s,color .4s;overflow:hidden}
+.flowSlot.excluded {opacity:.36}
+.flowSlot.excluded b {text-decoration:line-through;background:var(--mutedNode);border-style:dashed}
+.flowSlot.inspected b,.flowSlot.written b {color:var(--honey);border:2px solid currentColor;background:color-mix(in srgb,var(--honey) 15%,var(--node));box-shadow:0 0 18px color-mix(in srgb,var(--honey) 12%,transparent)}
+.flowSlot.written b {color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--node));animation:flowPop var(--travel) ease both}
+.rangeRail {position:absolute;height:3px;border-radius:5px;background:var(--sky);bottom:calc(46px + var(--extra));transition:left var(--travel),width var(--travel)}
+.flowPointer {position:absolute;transform:translate(-50%,100%);color:var(--sky);font:600 .86rem/16px var(--mono);transition:left var(--travel) cubic-bezier(.25,.7,.2,1),bottom .35s}
+.flowPointer span {display:block;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flowPointer.middle {color:var(--honey)}
+.flowPointer i {position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-inline:5px solid transparent;border-bottom:7px solid currentColor}
+.flyCell {position:absolute;bottom:calc(62px + var(--extra));font:700 1.08rem var(--mono);border-radius:10px;padding:6px 10px;color:var(--canvas);background:var(--mint);animation:flyCopy calc(var(--travel)*1.5) ease-in-out both;pointer-events:none}
+@keyframes flyCopy {0%{left:var(--origin);transform:translate(-50%,0)} 50%{transform:translate(-50%,-95%)} 90%{opacity:1}100%{left:var(--dest);transform:translate(-50%,0);opacity:0}}
+.flowMap {display:grid;grid-template-columns:26% 14% 18% 14% 28%;align-items:center;height:164px;margin:1px auto 10px}
+.flowColumn {display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;height:100%}
+.flowBox {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 8px;min-height:70px;border-radius:13px;border:1.5px solid var(--wire);background:var(--node);text-align:center;position:relative;min-width:0}
+.flowBox small,.flowBox strong,.flowBox b {max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.flowBox small {font:.875rem/1.4 var(--mono);color:var(--dim)}
+.flowBox b {font:650 1.17rem/1.3 var(--mono)}
+.flowBox strong {font-size:1rem;letter-spacing:-.025em}
+.flowBox.source {border-color:color-mix(in srgb,var(--sky) 60%,var(--wire))}
+.flowBox.source small,.liveWire {color:var(--sky)}
+.flowBox.taken {border-color:var(--mint);background:color-mix(in srgb,var(--mint) 9%,var(--node));animation:flowPop var(--travel) var(--travel) ease both}
+.flowBox.taken small,.out .liveWire {color:var(--mint)}
+.flowBox.taken small svg {vertical-align:-2px}
+.flowBox.bypassed {border-style:dashed;background:var(--mutedNode)}
+.flowBox.bypassed strong {color:var(--muted);font-weight:500}
+.flowTest {display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.flowTest span {position:absolute;top:calc(100% + 15px);font-size:.84rem;font-weight:500;color:var(--dim)}
+.flowSymbol {position:relative;width:74%;max-width:88px;aspect-ratio:1;display:grid;place-items:center;color:var(--honey)}
+.flowSymbol:before {content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--honey) 13%,var(--node));border:2px solid var(--honey);box-shadow:0 0 20px color-mix(in srgb,var(--honey) 11%,transparent)}
+.flowSymbol.diamond:before {border-radius:13px;transform:rotate(45deg);inset:5%}
+.flowSymbol b {font:650 clamp(1rem,3cqw,1.45rem) var(--mono);color:inherit;z-index:1;animation:flowPop var(--travel) ease both}
+.flowWire {width:100%;height:100%;overflow:visible}
+.deadWire {color:var(--wire);opacity:.7}
+.deadWire > path:first-child {stroke-dasharray:4 5}
+.flowWire .signal {stroke-dasharray:12 100;animation:travel calc(var(--travel)*2.6) linear infinite}
+.out .signal {animation-delay:var(--travel);animation-fill-mode:backwards}
+@keyframes travel {0%{stroke-dashoffset:14;opacity:0}6%,40%{opacity:1}52%,100%{stroke-dashoffset:-101;opacity:0}}
+@keyframes flowPop {0%{transform:scale(.94)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+.flowFormula {justify-content:center;gap:8px 14px;flex-wrap:wrap;font:500 .93rem/1.45 var(--mono);text-align:center;overflow-wrap:anywhere}
+.flowFormula code {min-width:0;color:var(--dim);font-family:inherit}
+.flowFormula code:first-child:not(:last-child) {color:var(--mint);font-weight:650}
+.flowStop {text-align:center;padding:36px 0;font-size:1.15rem}
+.registers,.passTrack,.flowConsole {padding:12px var(--inset);gap:9px}
+.registers {flex-wrap:wrap}
+.registers div {gap:10px;font:500 .91rem var(--mono);color:var(--dim);background:var(--lift);padding:7px 10px;border-radius:8px;overflow-wrap:anywhere}
+.registers b {animation:flowPop .48s ease}
+.registers .fresh,.registers .fresh b {background:var(--active);color:var(--warm)}
+.registers del {color:var(--dim);font-size:.86rem}
+.flowConsole {display:flex;flex-wrap:wrap;overflow-wrap:anywhere}
+.flowConsole code {white-space:pre-wrap}
+.passTrack {position:relative;overflow:auto;border-top:1px solid var(--line);scrollbar-width:thin;gap:0}
+.passTrack button {gap:10px;font-size:.86rem;color:var(--dim);padding:6px 9px;border-radius:6px}
+.passTrack button:not(:last-child) {margin-right:16px}
+.passTrack button.active,.passTrack button:hover {color:var(--warm);background:var(--active)}
+.flowSource,.flowEditor {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
+.flowSource .between {gap:5px}
+.flowSource > code,.flowEditor textarea,.spaceListing {font: .92rem/1.65 var(--mono)}
+.flowSource > code {margin-top:-10px}
+.flowEditor {width:min(100%,860px);margin:auto}
+.flowEditor label {display:grid;gap:7px}
+.flowEditor textarea {padding:12px;resize:vertical;tab-size:2}
+.spaceEditor,.spaceListing {height:clamp(275px,40vh,475px);background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.spaceListing {position:relative;overflow:auto;padding-block:10px;white-space:pre;tab-size:2}
+.spaceListing > div {display:flex;width:max-content;min-width:100%;align-items:baseline;border-left:3px solid transparent;padding-right:12px}
+.spaceListing code {font:inherit;color:inherit}
+.spaceListing span {flex:none;width:35px;text-align:right;padding-right:10px;color:var(--muted);font-size:.8125rem;user-select:none}
+.spaceListing .current {background:var(--active);color:var(--warm);border-color:var(--accent)}
+.spaceHelp { display:flex; align-items:flex-start; gap:9px }
+.spaceHelp summary { color:var(--warm); font-size:.9rem; margin-top:7px }
+.spaceHelp p { margin-top:8px; max-width:85ch }
+.reviewAnswer p { margin-top:8px }
+.reviewAnswer .followUp { background:var(--lift); padding:12px 14px; border-radius:10px }
+.reviewAnswer > small { color:var(--warm); margin-bottom:6px }
+.exam .option { align-items:flex-start; line-height:1.5; overflow-wrap:anywhere }
+.exam .option input { flex-shrink:0; margin-top:5px }
+.exam .panel { gap:14px }
+.exam .row:has(>button:nth-child(5)) { flex-wrap:wrap }
+.solutionReview details > button.soft { margin-right:8px }
+
+@media(min-width:1210px) {
+  .flowLayout.withSource {grid-template-columns:minmax(0,1.5fr) minmax(315px,1fr)}
+  .flowSource.panel {padding:17px}
+}
+@container (max-width:620px) {
+  .flowStage .transport {flex-wrap:wrap;gap:6px;padding-block:9px}
+  .spaceControls {width:100%;justify-content:space-between;gap:3px}
+  .spaceControls .icon {width:30px}
+  .seekBar {flex-basis:100%}
+  .flowSymbol {width:85%}
+  .flowSymbol b {font-size:1rem}
+  .flowBox small {font-size:.8rem}
+  .flowBox strong {font-size:.89rem;white-space:normal;overflow-wrap:anywhere}
+  .flowBox {padding-inline:4px}
+  .flowBox b {font-size:1rem}
+}
+@container (max-width:450px) {
+  .flowStage .transport,.flowNarrative,.flowCanvas,.registers,.passTrack {padding-inline:11px}
+  .flowMap {grid-template-columns:29% 11% 17% 10% 33%;height:155px}
+  .flowSymbol {width:100%}
+  .flowSymbol b {font-size:.88rem}
+  .flowSymbol.diamond:before {border-radius:9px}
+  .flowPointer,.flowTest span {font-size:.76rem}
+  .passTrack {justify-content:space-between}
+  .passTrack button {padding-inline:5px}
+  .passTrack button:not(:last-child) {margin-right:2px}
+  .flowBox.taken small svg {display:none}
+  .flowBox small {white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+  .flowSlot {margin-inline:2px}
+  .spaceControls .passJump {display:none}
+  .spaceControls .primary {min-width:78px;gap:4px;padding-inline:8px}
+  .spaceControls select {width:68px;padding-left:6px}
+  .spaceControls .icon {width:27px}
+  .flowNarrative p {font-size:.945rem}
+  .flowNarrative {padding-block:12px}
+  .flowFormula {font-size:.85rem}
+  .registers {gap:6px}
+  .registers div {font-size:.85rem;padding:6px 7px;gap:7px}
+}
+@media(max-width:760px) {
+  .flowToolbar {gap:8px}
+  .flowToolbar select {max-width:none;flex:1 1 200px;min-width:0}
+  .flowToolbar button.soft,.flowToolbar button.primary {padding-inline:11px}
+  .flowToolbar button span {display:none}
+}
+@media(max-width:600px) {
+  .flowToolbar select {flex:1 1 100%}
+  .flowToolbar button {flex:auto}
+  .flowToolbar button.soft,.flowToolbar button.primary {padding:7px;min-height:36px;gap:5px}
+  .codeSpace {gap:10px}
+  .wrap:has(.codeSpace) {padding:10px}
+}
+@media(max-width:440px) {
+  .exam .between {flex-wrap:wrap}
+  .exam .row {gap:6px}
+  .exam .row > button:not(.icon) {padding-inline:12px}
+}
+@media(prefers-reduced-motion: reduce) {
+  .codeSpace * {animation:none!important;transition:none!important}
+  .signal,.flyCell {display:none}
+}

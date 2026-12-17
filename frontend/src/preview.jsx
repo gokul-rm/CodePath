@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { localApi } from './services/preview'
 function Offline() {
-  const read = () => window.location.hash.slice(1) || 'dashboard'
+  const read = () => window.location.hash.slice(1) || (document.body.dataset.start || 'dashboard')
   const [page, setPage] = useState(read)
   useEffect(() => {
     const change = () => setPage(read())

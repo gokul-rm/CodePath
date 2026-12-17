@@ -108,9 +108,47 @@ class ApiTest {
                 .content("{\"kind\":\"SQL\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.questions[0].answer").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         var url="/api/tests/"+mapper.readTree(json).path("id").asLong()+"/submit";
-        var req=post(url).header("Authorization",token).contentType("application/json").content("{\"answers\":[1,2,0,1,2]}");
-        mvc.perform(req).andExpect(status().isOk()).andExpect(jsonPath("$.score").value(5));
+        var bank = mapper.readTree(getClass().getResourceAsStream("/questions.json")).path("SQL");
+        var answers = mapper.createArrayNode();
+        for (var q : mapper.readTree(json).path("questions")) {
+            for (var original : bank) {
+                if (!original.path("prompt").equals(q.path("prompt"))) continue;
+                var correct = original.path("options").get(original.path("answer").asInt());
+                for(int i=0;i<q.path("options").size();i++)
+                    if(correct.equals(q.path("options").get(i))) answers.add(i);
+            }
+        }
+        assertThat(answers.size()).isEqualTo(5);
+        var req=post(url).header("Authorization",token).contentType("application/json")
+                .content("{\"answers\":"+answers+"}");
+        mvc.perform(req).andExpect(status().isOk()).andExpect(jsonPath("$.score").value(5))
+                .andExpect(jsonPath("$.feedback[0].followUp").isNotEmpty());
         mvc.perform(req).andExpect(status().isConflict());
+    }
+    @Test void mixedRoundsRotateAndKeepAnswerKeysPrivate() throws Exception {
+        var token=register("mixed@example.org");
+        var prompts=new java.util.HashSet<String>();
+        for (int n=0;n<2;n++) {
+            var response=mvc.perform(post("/api/tests/start").header("Authorization",token)
+                    .contentType("application/json").content("{\"kind\":\"Mock\"}"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.questions.length()").value(5))
+                    .andExpect(jsonPath("$.questions[*].answer").isEmpty())
+                    .andExpect(jsonPath("$.questions[*].explanation").isEmpty())
+                    .andReturn().getResponse().getContentAsByteArray();
+            var session=mapper.readTree(response);
+            var topics=new java.util.HashSet<String>();
+            for (var question : session.path("questions")) {
+                assertThat(prompts.add(question.path("prompt").asText())).isTrue();
+                topics.add(question.path("topic").asText());
+            }
+            assertThat(topics).hasSize(5);
+            var url="/api/tests/"+session.path("id").asLong()+"/submit";
+            mvc.perform(post(url).header("Authorization",token).contentType("application/json")
+                    .content("{\"answers\":[4,-1,-1,-1,-1]}")).andExpect(status().isBadRequest());
+            mvc.perform(post(url).header("Authorization",token).contentType("application/json")
+                    .content("{\"answers\":[-1,-1,-1,-1,-1]}")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.score").value(0)).andExpect(jsonPath("$.total").value(5));
+        }
     }
     @Test void recallIntervals(){
         assertThat(StudyRules.nextStage(5,"Remembered",0)).isEqualTo(5);

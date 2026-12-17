@@ -13,3 +13,4 @@ const standalone = template
     () => '<script>' + js + '</script><!-- ' + notices + ' -->',
   )
 await writeFile('../CodePath-Prep.html', standalone)
+await writeFile('../CodePath-Space.html', standalone.replace('<body>', '<body data-start="space">').replace('<title>CodePath | Daily practice</title>', '<title>Code Space · CodePath</title>'))

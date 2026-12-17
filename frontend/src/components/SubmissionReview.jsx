@@ -26,7 +26,7 @@ function Estimate({ value }) {
   )
 }
 
-export function SubmissionReview({ coach: c }) {
+export function SubmissionReview({ coach: c, openSpace }) {
   const [source, setSource] = useState('')
   const [estimate, setEstimate] = useState(null)
   const verified = Object.entries(c.verified).sort((a, b) => b[1].at - a[1].at)
@@ -135,6 +135,7 @@ export function SubmissionReview({ coach: c }) {
         >
           Estimate complexity
         </button>
+        <button className="soft" disabled={!source.trim()} onClick={() => openSpace(source)}>Open in Code Space</button>
         {estimate && <Estimate value={estimate} />}
       </details>
       <small>

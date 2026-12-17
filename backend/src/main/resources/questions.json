@@ -1,314 +1,612 @@
 {
-  "SQL": [
-    {
-      "prompt": "Which query counts employees in each team, including employees without a manager?",
-      "options": [
-        "SELECT team, COUNT(manager_id) FROM staff GROUP BY team",
-        "SELECT team, COUNT(*) FROM staff GROUP BY team",
-        "SELECT DISTINCT team FROM staff"
-      ],
-      "answer": 1,
-      "explanation": "COUNT(*) includes every row. COUNT(manager_id) skips null manager IDs."
-    },
-    {
-      "prompt": "Show only teams with more than five employees. Which clause follows GROUP BY team?",
-      "options": [
-        "WHERE COUNT(*) > 5",
-        "LIMIT 5",
-        "HAVING COUNT(*) > 5"
-      ],
-      "answer": 2,
-      "explanation": "HAVING filters groups after aggregation."
-    },
-    {
-      "prompt": "Which join keeps all students, even those without a submission?",
-      "options": [
-        "students LEFT JOIN submissions ON students.id = submissions.student_id",
-        "students INNER JOIN submissions ON students.id = submissions.student_id",
-        "students CROSS JOIN submissions"
-      ],
-      "answer": 0,
-      "explanation": "A left join preserves every student and fills missing submission fields with NULL."
-    },
-    {
-      "prompt": "Select the second highest distinct non-null salary in MySQL.",
-      "options": [
-        "SELECT MAX(salary) FROM staff",
-        "SELECT DISTINCT salary FROM staff WHERE salary IS NOT NULL ORDER BY salary DESC LIMIT 1 OFFSET 1",
-        "SELECT salary FROM staff ORDER BY salary LIMIT 2"
-      ],
-      "answer": 1,
-      "explanation": "DISTINCT removes ties before OFFSET skips the highest value."
-    },
-    {
-      "prompt": "Choose the filter that finds unresolved tickets.",
-      "options": [
-        "closed_at = NULL",
-        "closed_at <> NULL",
-        "closed_at IS NULL"
-      ],
-      "answer": 2,
-      "explanation": "Ordinary comparisons with NULL evaluate to unknown. IS NULL tests for missing values."
-    }
-  ],
-  "OOP": [
-    {
-      "prompt": "A payment service accepts any implementation of a common payment contract. Which Java type best represents that contract?",
-      "options": [
-        "An interface",
-        "A private constructor",
-        "A final field"
-      ],
-      "answer": 0,
-      "explanation": "An interface states what callers can rely on without choosing an implementation."
-    },
-    {
-      "prompt": "A subclass defines the same instance method signature as its parent. What is this called?",
-      "options": [
-        "Overloading",
-        "Overriding",
-        "Composition"
-      ],
-      "answer": 1,
-      "explanation": "Overridden instance methods are dispatched according to the runtime object."
-    },
-    {
-      "prompt": "A bank account exposes deposit() but keeps its balance private. What does this protect?",
-      "options": [
-        "Only the package name",
-        "The method signature",
-        "The account’s invariants"
-      ],
-      "answer": 2,
-      "explanation": "Encapsulation lets the object enforce rules about its own state."
-    },
-    {
-      "prompt": "Which design uses composition?",
-      "options": [
-        "Car extends Engine",
-        "Car stores an Engine field",
-        "Engine implements Runnable"
-      ],
-      "answer": 1,
-      "explanation": "Composition describes a has-a relationship."
-    },
-    {
-      "prompt": "Which change creates an overloaded method in Java?",
-      "options": [
-        "Change only the return type",
-        "Change only parameter names",
-        "Add a parameter of a different type"
-      ],
-      "answer": 2,
-      "explanation": "An overload requires a different parameter list."
-    }
-  ],
   "DSA": [
     {
-      "prompt": "You need the first duplicate while scanning an unsorted array. Which structure supports fast membership checks?",
+      "prompt": "A stream contains 8, 2, 9, 5, 1. Keep only the largest three values in a min-heap. What is at the root after the final insert?",
       "options": [
-        "Hash set",
-        "Queue",
-        "Sorted linked list"
-      ],
-      "answer": 0,
-      "explanation": "A hash set supports expected constant time membership queries."
-    },
-    {
-      "prompt": "How do you find the shortest path in an unweighted graph?",
-      "options": [
-        "Depth-first search with no distances",
-        "Breadth-first search",
-        "Sort vertex IDs"
+        "1",
+        "5",
+        "8",
+        "9"
       ],
       "answer": 1,
-      "explanation": "BFS visits vertices in increasing edge distance."
+      "explanation": "The heap holds 5, 8 and 9. Its minimum is the cutoff. A new value below 5 cannot displace any of them.",
+      "followUp": "How much memory would you need for the largest k values?"
     },
     {
-      "prompt": "Which invariant makes binary search possible on a sorted list?",
+      "prompt": "How many nonempty contiguous slices of [1, −1, 1] sum to 1?",
       "options": [
-        "All values must be unique",
-        "The length must be even",
-        "A comparison eliminates one side of the search interval"
+        "3",
+        "1",
+        "2",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Both single 1s qualify, as does the entire array. A prefix sum can occur more than once, so storing only its latest index loses a match.",
+      "followUp": "Why can a sliding window fail when negatives are allowed?"
+    },
+    {
+      "prompt": "Binary search tracks the half-open interval [lo, hi) to find the first value at least 7. At mid the value is 7. How do you continue?",
+      "options": [
+        "Set hi = mid − 1",
+        "Set lo = mid + 1",
+        "Return mid immediately",
+        "Set hi = mid"
+      ],
+      "answer": 3,
+      "explanation": "The current match may be the first, but an earlier duplicate could exist. Keep mid as a possible boundary while ruling out everything to its right.",
+      "followUp": "Which indices does the search visit for [2, 7, 7, 9]?"
+    },
+    {
+      "prompt": "Edges S→A and S→B cost 7 and 2. B→A costs 1. A search marks nodes final on discovery. What change finds the cheapest path to A with nonnegative weights?",
+      "options": [
+        "Sort outgoing edges and use a FIFO queue",
+        "Stop as soon as A is discovered",
+        "Finalise a node when removed at minimum distance",
+        "Use a stack and mark on push"
       ],
       "answer": 2,
-      "explanation": "An ordered search interval can shrink by roughly half each step."
+      "explanation": "A first appears at 7, but expanding B gives 3. Dijkstra allows tentative distances to improve before settling a node.",
+      "followUp": "Which assumption would a negative edge invalidate?"
     },
     {
-      "prompt": "Which structure checks nested brackets in one pass?",
+      "prompt": "An LRU cache holds two keys. Starting empty, put A, put B, get A, put C, then get B. All puts succeed. What happens on the last read?",
       "options": [
-        "Stack",
-        "Min heap",
-        "Queue"
-      ],
-      "answer": 0,
-      "explanation": "The last opening bracket should meet the next closing bracket."
-    },
-    {
-      "prompt": "What does memoization save?",
-      "options": [
-        "An unsorted list of inputs",
-        "Results of already solved subproblems",
-        "Only the final return address"
+        "Hit, because B was inserted after A",
+        "Miss, because B was evicted",
+        "Hit, because reads do not change recency",
+        "Miss, because adding C clears both keys"
       ],
       "answer": 1,
-      "explanation": "Caching repeated subproblems trades storage for less computation."
+      "explanation": "Reading A moves it to most recent. B is then the least recently used entry, so C replaces B.",
+      "followUp": "How would you implement both operations in constant average time?"
+    },
+    {
+      "prompt": "For each price, find the next strictly higher price. Scanning left to right, when should an unresolved index leave the stack?",
+      "options": [
+        "When the current price exceeds its price",
+        "When the current price equals its price",
+        "When the current price is lower",
+        "After one more price arrives"
+      ],
+      "answer": 0,
+      "explanation": "A higher price resolves every smaller price on top. Equal prices must keep waiting. Each index enters and leaves at most once.",
+      "followUp": "What are the answers for [4, 4, 6]?"
+    },
+    {
+      "prompt": "A sorted array contains [1, 2, 4, 7, 9]. Two pointers at the ends search for a sum of 8. Which move safely eliminates a candidate first?",
+      "options": [
+        "Move the left pointer right",
+        "Move both pointers inward",
+        "Discard every value below 4",
+        "Move the right pointer left"
+      ],
+      "answer": 3,
+      "explanation": "Even the smallest value makes 9 too large. Removing 1 instead would lose the pair 1 and 7.",
+      "followUp": "How would you handle duplicate pairs?"
+    },
+    {
+      "prompt": "In 0/1 knapsack a single item weighs 2 and is worth 3. Capacity is 4. A one-dimensional DP scans capacities upward and returns 6. What fixes it?",
+      "options": [
+        "Sort items by decreasing weight",
+        "Initialise all capacities to 3",
+        "Scan capacities downward for each item",
+        "Only update capacities divisible by 2"
+      ],
+      "answer": 2,
+      "explanation": "An upward pass reuses the updated value at capacity 2 when filling 4. A downward pass reads values from before this item was considered.",
+      "followUp": "When would the upward pass be correct?"
+    },
+    {
+      "prompt": "A directed graph has A→B, A→C and C→B. DFS visits B completely before C. Why should C→B not trigger a cycle report?",
+      "options": [
+        "B was visited at a shallower depth",
+        "B has left the active recursion path",
+        "B has two incoming edges",
+        "C was discovered after B"
+      ],
+      "answer": 1,
+      "explanation": "An edge to a finished node can join two branches. Only an edge back to a node still on the current DFS path proves a directed cycle.",
+      "followUp": "What happens if you add B→A?"
+    },
+    {
+      "prompt": "A queue uses two stacks. Each enqueue pushes once. Dequeue transfers all items only when the output stack is empty. What is the amortized cost per operation?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 0,
+      "explanation": "One dequeue can move n elements. Across the sequence each element is pushed, transferred and removed at most once, so the total work is linear.",
+      "followUp": "Would this design guarantee constant worst-case latency?"
+    }
+  ],
+  "SQL": [
+    {
+      "prompt": "A report must show every customer and their paid order count, including zero. Which expression and join work when orders.id is never null?",
+      "options": [
+        "LEFT JOIN with paid in WHERE, then COUNT(*)",
+        "INNER JOIN with paid in ON, then COUNT(orders.id)",
+        "LEFT JOIN with paid in ON, then COUNT(orders.id)",
+        "LEFT JOIN with paid in ON, then COUNT(*)"
+      ],
+      "answer": 2,
+      "explanation": "Putting the status test in ON preserves customers without matching orders. Their null-extended row counts as one for COUNT(*) and zero for COUNT(orders.id).",
+      "followUp": "What changes if a customer has only cancelled orders?"
+    },
+    {
+      "prompt": "A seller has two orders and three reviews. Both child tables join independently to the seller before aggregation. How many rows feed COUNT(*) for that seller?",
+      "options": [
+        "2",
+        "6",
+        "3",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "Each order pairs with each review. Aggregate each child by seller first to avoid multiplying totals. DISTINCT on an amount can collapse different orders of equal value.",
+      "followUp": "Why might SUM(DISTINCT amount) undercount?"
+    },
+    {
+      "prompt": "The blocked_ids subquery can return NULL. Which filter reliably keeps every non-null user ID with no matching blocked ID?",
+      "options": [
+        "NOT EXISTS with blocked.id = users.id",
+        "users.id NOT IN (SELECT id FROM blocked)",
+        "users.id <> NULL",
+        "users.id <> ANY (SELECT id FROM blocked)"
+      ],
+      "answer": 0,
+      "explanation": "An unmatched NOT IN comparison with NULL evaluates to unknown. A correlated NOT EXISTS checks whether any equal row actually exists.",
+      "followUp": "How would a NOT NULL constraint change the options?"
+    },
+    {
+      "prompt": "Scores are 99, 99, 86 and 80. Which descending window function gives both 99s rank 1 and 86 rank 2?",
+      "options": [
+        "RANK()",
+        "ROW_NUMBER()",
+        "NTILE(2)",
+        "DENSE_RANK()"
+      ],
+      "answer": 3,
+      "explanation": "DENSE_RANK advances once per distinct score. RANK leaves a gap after the tie, while ROW_NUMBER separates the tied rows.",
+      "followUp": "How would you return everyone with the second distinct score?"
+    },
+    {
+      "prompt": "You need one latest event per device. Timestamps can tie, and a larger unique ID wins ties. Which window definition makes row number 1 correct?",
+      "options": [
+        "PARTITION BY device ORDER BY time DESC",
+        "ORDER BY time DESC, id DESC",
+        "PARTITION BY device ORDER BY time DESC, id DESC",
+        "PARTITION BY device, time ORDER BY id DESC"
+      ],
+      "answer": 2,
+      "explanation": "Each device needs its own sequence. A unique secondary sort key makes the winner deterministic even when timestamps match.",
+      "followUp": "What could go wrong with a join on MAX(time)?"
+    },
+    {
+      "prompt": "A B-tree index serves WHERE tenant_id = ? AND created_at >= ? ORDER BY created_at. Which key order groups one tenant into a contiguous time range?",
+      "options": [
+        "created_at, tenant_id",
+        "tenant_id, created_at",
+        "created_at alone",
+        "tenant_id, event_id, created_at"
+      ],
+      "answer": 1,
+      "explanation": "Equality on the leading tenant key selects one group. Time is already ordered inside it, allowing a range scan without an intervening key.",
+      "followUp": "How would a query across all tenants differ?"
+    },
+    {
+      "prompt": "A table has amounts 10, NULL and 20. What does AVG(amount) return?",
+      "options": [
+        "15",
+        "10",
+        "30",
+        "NULL"
+      ],
+      "answer": 0,
+      "explanation": "AVG uses the two non-null values. Replacing NULL with zero first changes the denominator to three and the result to 10.",
+      "followUp": "When would treating missing values as zero be justified?"
+    },
+    {
+      "prompt": "You need teams with at least three active members, counting only active rows. Which clauses belong around GROUP BY team_id?",
+      "options": [
+        "WHERE COUNT(*) >= 3, then HAVING active = 1",
+        "HAVING COUNT(*) >= 3 without filtering activity",
+        "WHERE active = 1, then HAVING COUNT(*) > 3",
+        "WHERE active = 1, then HAVING COUNT(*) >= 3"
+      ],
+      "answer": 3,
+      "explanation": "WHERE removes inactive rows before grouping. HAVING checks the size of each remaining group, including groups of exactly three.",
+      "followUp": "How would you display active and inactive counts together?"
+    },
+    {
+      "prompt": "Which time filter covers every event in March 2026, including fractional seconds, in one fixed time zone?",
+      "options": [
+        "ts BETWEEN '2026-03-01' AND '2026-03-31'",
+        "ts > '2026-03-01' AND ts <= '2026-04-01'",
+        "ts >= '2026-03-01' AND ts < '2026-04-01'",
+        "ts >= '2026-03-01' AND ts <= '2026-03-31 23:59:59'"
+      ],
+      "answer": 2,
+      "explanation": "An inclusive start and exclusive next-month boundary include every March timestamp exactly once, regardless of precision.",
+      "followUp": "How would you convert a local month to UTC boundaries?"
+    },
+    {
+      "prompt": "A cursor lists orders by created_at DESC, id DESC. Times can tie. What filter correctly continues after the last row (t, k) for non-null keys?",
+      "options": [
+        "created_at < t",
+        "created_at < t OR (created_at = t AND id < k)",
+        "created_at <= t AND id < k",
+        "created_at <= t OR id < k"
+      ],
+      "answer": 1,
+      "explanation": "Older rows qualify regardless of ID. For equal timestamps only smaller IDs follow the cursor. Filtering on time alone skips tied orders.",
+      "followUp": "Why can offset pagination repeat rows during inserts?"
     }
   ],
   "Java": [
     {
-      "prompt": "Why override hashCode when overriding equals?",
+      "prompt": "A HashMap key uses its email field in equals and hashCode. After insertion the email is changed. Why can get(key) now return null even for the same object?",
       "options": [
-        "It forces reference equality",
-        "It makes keys immutable",
-        "Equal keys must share a hash code"
+        "HashMap makes a deep copy on insertion",
+        "Mutation automatically deletes the entry",
+        "Reference identity disables equals",
+        "The lookup can search a different hash bucket"
+      ],
+      "answer": 3,
+      "explanation": "The stored hash came from the old email. Lookup computes the new hash first, so identity may never be checked. Prefer immutable key fields.",
+      "followUp": "Would changing a field excluded from both methods have the same risk?"
+    },
+    {
+      "prompt": "A Spring service calls this.saveBatch() from an unannotated method. Only saveBatch has @Transactional. With standard proxy-based transactions and no existing transaction, why are writes not grouped?",
+      "options": [
+        "Transactions only apply to controller methods",
+        "The method needs to be static",
+        "The internal call bypasses the transaction proxy",
+        "Every repository must start a new transaction"
       ],
       "answer": 2,
-      "explanation": "Hash-based collections rely on compatible equals and hashCode implementations."
+      "explanation": "The proxy intercepts calls arriving through it. Put the boundary on the public entry point or move the batch method to another proxied bean.",
+      "followUp": "How would you verify rollback with an integration test?"
     },
     {
-      "prompt": "Which Spring annotation groups database work into one transaction?",
+      "prompt": "A populated Optional uses orElse(loadFromDatabase()). Why does a trace still show a query?",
       "options": [
-        "@Transactional",
-        "@RestController",
-        "@RequestBody"
-      ],
-      "answer": 0,
-      "explanation": "A transactional service boundary lets related changes commit together."
-    },
-    {
-      "prompt": "Which argument is easiest to substitute in a unit test?",
-      "options": [
-        "A static global variable",
-        "A constructor-injected repository",
-        "A database connection created inside a method"
+        "Optional always refreshes cached values",
+        "Java evaluates the argument before calling orElse",
+        "The database is queried by isPresent",
+        "The JVM runs both branches only in debug mode"
       ],
       "answer": 1,
-      "explanation": "Constructor injection makes collaborators explicit."
+      "explanation": "The fallback expression runs before orElse gets control. orElseGet accepts a supplier and calls it only for an empty Optional.",
+      "followUp": "How could you test that the fallback is never called?"
     },
     {
-      "prompt": "What does Optional.empty() from a finder mean?",
+      "prompt": "Two threads each increment a shared volatile int 1,000 times. Both finish, but the count is below 2,000. What resolves the lost updates?",
       "options": [
-        "No matching row",
-        "The table was dropped",
-        "A new row was inserted"
+        "Use AtomicInteger.incrementAndGet()",
+        "Read the volatile value twice before writing",
+        "Use a separate lock per thread",
+        "Increase thread priority"
       ],
       "answer": 0,
-      "explanation": "Optional describes the absence of a result."
+      "explanation": "Volatile guarantees visibility. Increment is a read, add and write, so two threads can write the same result. An atomic increment combines those steps.",
+      "followUp": "When would a lock still be needed around multiple counters?"
     },
     {
-      "prompt": "Which is true of a Java String?",
+      "prompt": "A list is built with Arrays.asList(\"a\", \"b\"). What happens when set(0, \"x\") is followed by add(\"c\")?",
       "options": [
-        "It has mutable characters",
-        "Its value is immutable",
-        "It can only store ASCII"
+        "Both operations succeed",
+        "set throws before add runs",
+        "add creates a larger backing array",
+        "set works and add throws UnsupportedOperationException"
+      ],
+      "answer": 3,
+      "explanation": "The list has a fixed size and is backed by the array. Replacing a slot is allowed, but adding requires resizing. Copy it into an ArrayList for that.",
+      "followUp": "How does List.of differ here?"
+    },
+    {
+      "prompt": "A Spring transaction writes a row and then propagates a checked IOException. Under default rollback rules, what should you expect if nothing else marks it for rollback?",
+      "options": [
+        "Every exception always rolls back",
+        "The transaction stays open until a retry",
+        "The transaction can commit",
+        "The row is automatically deleted later"
+      ],
+      "answer": 2,
+      "explanation": "Spring normally rolls back for unchecked exceptions and errors. Configure rollbackFor when this checked exception must also cancel the write.",
+      "followUp": "What changes if the service catches and swallows the exception?"
+    },
+    {
+      "prompt": "Loading 40 orders triggers one query, then accessing each distinct lazy customer triggers 40 more. You need customer names in this response. What directly addresses the cause?",
+      "options": [
+        "Increase the connection pool to 41",
+        "Fetch the required association in the query or project the names",
+        "Wrap the loop in a second transaction",
+        "Change the loop to a stream"
       ],
       "answer": 1,
-      "explanation": "Operations that change text return another string."
+      "explanation": "This is an N+1 query pattern. Fetching the required data together avoids per-order round trips. A larger pool does not reduce the number of queries.",
+      "followUp": "Why can fetching several collections together be expensive?"
+    },
+    {
+      "prompt": "A stream pipeline calls filter and map but produces no logging from either lambda. No terminal operation follows. Why?",
+      "options": [
+        "Intermediate operations are lazy",
+        "Streams run only on parallel threads",
+        "The lambdas must be static",
+        "filter always copies the collection first"
+      ],
+      "answer": 0,
+      "explanation": "Building the pipeline describes work. A consuming terminal operation such as toList triggers traversal. Avoid relying on side effects in intermediate operations.",
+      "followUp": "Why might count skip a map operation?"
+    },
+    {
+      "prompt": "A Java list contains [10, 20, 30] as Integer objects. You want to remove the value 20. Which call does that?",
+      "options": [
+        "list.remove(20)",
+        "list.remove((int) 20)",
+        "list.remove(0)",
+        "list.remove(Integer.valueOf(20))"
+      ],
+      "answer": 3,
+      "explanation": "The primitive int overload removes by index. Passing an Integer selects remove(Object), which removes the first equal value.",
+      "followUp": "How would you remove every occurrence?"
+    },
+    {
+      "prompt": "Two requests use the same singleton Spring service. One sees the other’s user ID because it is stored in a field. Which design avoids shared request state?",
+      "options": [
+        "Make the field volatile",
+        "Synchronize only the ID setter",
+        "Pass the ID as a method argument and keep it local",
+        "Make the ID field static"
+      ],
+      "answer": 2,
+      "explanation": "Concurrent calls share singleton fields. A method parameter belongs to that invocation. Visibility or an isolated setter lock cannot bind a later read to the right request.",
+      "followUp": "What should happen to request data passed to asynchronous work?"
+    }
+  ],
+  "OOP": [
+    {
+      "prompt": "A Rectangle contract allows changing width without changing height. A Square subclass changes both. What breaks when it replaces a Rectangle?",
+      "options": [
+        "Clients can no longer rely on the setter contract",
+        "The compiler forbids overriding setters",
+        "A square cannot share any code with a rectangle",
+        "Every subclass needs different method names"
+      ],
+      "answer": 0,
+      "explanation": "Code that sets width and relies on the old height now fails. A read-only shape abstraction can expose area without promising independent resizing.",
+      "followUp": "How would immutable shapes change this design?"
+    },
+    {
+      "prompt": "A report exporter has a switch on format in six methods. Each new format changes all six. Which refactor isolates format-specific behaviour?",
+      "options": [
+        "Move all six switches to a base class",
+        "Expose the format field publicly",
+        "Replace the format string with an integer",
+        "Inject an exporter implementing a common interface"
+      ],
+      "answer": 3,
+      "explanation": "An implementation owns its formatting logic. The report can call one contract, and the composition point selects the implementation.",
+      "followUp": "How would you test the report without writing a file?"
+    },
+    {
+      "prompt": "A class stores a private mutable list and returns it directly from getItems(). Callers clear it and bypass validation. What provides a read-only snapshot of non-null immutable items in Java?",
+      "options": [
+        "Mark the list reference final",
+        "Synchronize getItems()",
+        "Return List.copyOf(items)",
+        "Return the same list through a List interface"
+      ],
+      "answer": 2,
+      "explanation": "A private or final reference still points to mutable data. A snapshot separates later structural changes and rejects mutation through the returned list.",
+      "followUp": "What extra protection would mutable elements need?"
+    },
+    {
+      "prompt": "In Java, Parent p = new Child(). Both classes define the same non-static show() and hide a field named label. What do p.show() and p.label select?",
+      "options": [
+        "Child method and Child field",
+        "Child method and Parent field",
+        "Parent method and Child field",
+        "Parent method and Parent field"
+      ],
+      "answer": 1,
+      "explanation": "Overridden methods dispatch on the runtime object. Field access is resolved from the declared reference type, so hiding a field can be misleading.",
+      "followUp": "What changes if show is static?"
+    },
+    {
+      "prompt": "A notification sender needs optional logging and retries in different combinations. How can you compose these without a subclass for every combination?",
+      "options": [
+        "Wrap a Sender with other Sender implementations",
+        "Create one subclass for each possible sequence",
+        "Put retry state in a global singleton",
+        "Duplicate send logic in every caller"
+      ],
+      "answer": 0,
+      "explanation": "A decorator delegates through the same contract and adds one behaviour. Wrapper order controls whether logging records every attempt or one logical send.",
+      "followUp": "Where would you place logging to count individual retries?"
+    },
+    {
+      "prompt": "A read-only storage provider must implement write() and delete() by throwing unsupported-operation errors. Which contract change lets a reader declare exactly what it uses?",
+      "options": [
+        "Return false from every unsupported operation",
+        "Make the provider abstract and keep the same interface",
+        "Require every client to check the concrete provider type",
+        "Separate read and write interfaces"
+      ],
+      "answer": 3,
+      "explanation": "A narrow read interface lets the compiler enforce what a consumer needs. Write-capable providers can implement both contracts.",
+      "followUp": "How would you type a service that needs both capabilities?"
+    },
+    {
+      "prompt": "An order service creates a real payment gateway inside checkout(). How would you unit test a declined card without network access?",
+      "options": [
+        "Subclass every order entity",
+        "Call production with a small amount",
+        "Inject a gateway and supply a fake that declines",
+        "Make the gateway a private static final instance"
+      ],
+      "answer": 2,
+      "explanation": "Passing the dependency into the service makes the failure controllable and reproducible. The test can also assert that no shipment was created.",
+      "followUp": "Which behaviour still needs an integration test?"
+    },
+    {
+      "prompt": "A base constructor calls an overridable method that reads a subclass field. In Java the method sees null despite a field initializer. Why?",
+      "options": [
+        "Overridden methods cannot read instance fields",
+        "The override runs before subclass initialization finishes",
+        "The field initializer ran on another thread",
+        "The base constructor created a second instance"
+      ],
+      "answer": 1,
+      "explanation": "Dynamic dispatch applies during construction. The superclass constructor runs before the subclass field initializer, exposing a partly built object.",
+      "followUp": "How could a factory avoid exposing this state?"
+    },
+    {
+      "prompt": "A Java class overloads send(Object) and send(String). Object x = \"hi\" is passed to send(x). Which overload is selected?",
+      "options": [
+        "send(Object)",
+        "send(String)",
+        "Both, in declaration order",
+        "The call is ambiguous"
+      ],
+      "answer": 0,
+      "explanation": "Overload resolution uses the compile-time type of x. Runtime dispatch can choose an override of that selected signature, but does not pick a new overload.",
+      "followUp": "What if the caller casts x to String?"
+    },
+    {
+      "prompt": "A shopping cart must reject negative quantities regardless of whether an update comes from HTTP, a batch job or a test. Where should the invariant live?",
+      "options": [
+        "Only in the web form",
+        "Only in the controller",
+        "In documentation on a public field",
+        "In the cart operation that changes quantity"
+      ],
+      "answer": 3,
+      "explanation": "Encapsulating the state transition gives every caller the same check. UI validation can improve feedback but cannot control other entry points.",
+      "followUp": "How would you handle a quantity of zero?"
     }
   ],
   "Systems": [
     {
-      "prompt": "What protects two concurrent updates from overwriting one another?",
+      "prompt": "A payment POST times out after the server commits. The client retries. Which design prevents a second charge for the same operation?",
       "options": [
-        "A wider table",
-        "A version check during update",
-        "A second read with no lock"
+        "Generate a new identifier on every retry",
+        "Persist a unique operation key and result atomically with the charge",
+        "Retry only after a longer timeout",
+        "Send both requests to the same server"
       ],
       "answer": 1,
-      "explanation": "Optimistic locking detects writes based on stale data."
+      "explanation": "A timeout says nothing about whether the first write committed. A stable key lets a retry retrieve the original outcome. Reject reuse with a different payload.",
+      "followUp": "How should two simultaneous requests with the same key behave?"
     },
     {
-      "prompt": "What does a database index usually trade for faster lookups?",
+      "prompt": "Two buyers each read stock = 1 before ordering. Which single database statement can ensure only one wins, if the caller checks affected rows?",
       "options": [
-        "More storage and write work",
-        "Fewer rows",
-        "No transaction support"
+        "UPDATE items SET stock = stock - 1 WHERE id = ? AND stock > 0",
+        "UPDATE items SET stock = 0 WHERE id = ?",
+        "SELECT stock FROM items WHERE id = ?",
+        "UPDATE items SET stock = stock - 1 WHERE id = ?"
       ],
       "answer": 0,
-      "explanation": "Indexes must be stored and maintained as data changes."
+      "explanation": "An atomic conditional update checks availability as part of the write. A zero row count means the caller must decline the order.",
+      "followUp": "How would you combine this with creating the order record?"
     },
     {
-      "prompt": "Two threads hold resources while each waits for the other. What is this?",
+      "prompt": "Two transactions lock accounts in opposite order and then wait for each other. What design reduces this deadlock pattern?",
       "options": [
-        "A cache miss",
-        "Garbage collection",
-        "Deadlock"
+        "Increase the lock timeout",
+        "Retry immediately while retaining both locks",
+        "Move each transaction onto its own thread",
+        "Acquire both account locks in ascending ID order"
+      ],
+      "answer": 3,
+      "explanation": "A common lock order prevents a circular wait on these accounts. Timeouts can release a victim later but do not remove the cycle.",
+      "followUp": "How would you handle a database-selected deadlock victim?"
+    },
+    {
+      "prompt": "A cache entry for a popular product expires. Thousands of requests miss at once. What limits concurrent recomputation for this key?",
+      "options": [
+        "Give every request its own cache key",
+        "Set the TTL to zero",
+        "Coalesce misses so one request refreshes the value",
+        "Increase every client retry count"
       ],
       "answer": 2,
-      "explanation": "A circular wait can prevent both threads from progressing."
+      "explanation": "One in-flight refresh can serve the waiting requests. Jitter helps spread expiry across different keys, but one hot key still needs coordination.",
+      "followUp": "What should waiting requests do if the refresh fails?"
     },
     {
-      "prompt": "Which network service resolves a host name to an IP address?",
+      "prompt": "A user saves a profile change, then immediately reads stale data from an asynchronous replica. Which targeted change provides read-your-writes behaviour?",
       "options": [
-        "DNS",
-        "SSH",
-        "SMTP"
-      ],
-      "answer": 0,
-      "explanation": "DNS maps names to resource records, including addresses."
-    },
-    {
-      "prompt": "A client retries a request after a timeout. What helps avoid a duplicate order?",
-      "options": [
-        "A larger response",
-        "An idempotency key",
-        "A new order ID on every retry"
+        "Round-robin across more replicas",
+        "Read from the primary until the replica catches up to that write",
+        "Increase the client cache duration",
+        "Delay every read by a fixed 10 milliseconds"
       ],
       "answer": 1,
-      "explanation": "Reuse a request key so the server can identify a repeated operation."
-    }
-  ],
-  "Mock": [
-    {
-      "prompt": "How do you find the shortest path in an unweighted graph?",
-      "options": [
-        "Depth-first search with no distances",
-        "Breadth-first search",
-        "Sort vertex IDs"
-      ],
-      "answer": 1,
-      "explanation": "BFS visits vertices in increasing edge distance."
+      "explanation": "Replication lag varies. The primary has the committed write. A replica is safe once it has applied that specific commit or a later one.",
+      "followUp": "How could you track the required replication position?"
     },
     {
-      "prompt": "Which Spring annotation groups database work into one transaction?",
+      "prompt": "A queue delivers messages at least once. A worker commits a credit and crashes before acknowledging the message. What makes redelivery safe?",
       "options": [
-        "@Transactional",
-        "@RestController",
-        "@RequestBody"
+        "Record the message ID in the same transaction as the credit and reject duplicates",
+        "Acknowledge before applying the credit",
+        "Generate a fresh ID on every delivery",
+        "Run only one consumer"
       ],
       "answer": 0,
-      "explanation": "A transactional service boundary lets related changes commit together."
+      "explanation": "A crash after commit causes redelivery. A unique processed ID and the credit must commit together. Early acknowledgement instead risks losing work.",
+      "followUp": "What changes if the side effect happens in an external service?"
     },
     {
-      "prompt": "Which join keeps all students, even those without a submission?",
+      "prompt": "A service handles 200 requests per second in steady state. Mean response time is 0.25 seconds. Roughly how many requests are in flight on average?",
       "options": [
-        "students LEFT JOIN submissions ON students.id = submissions.student_id",
-        "students INNER JOIN submissions ON students.id = submissions.student_id",
-        "students CROSS JOIN submissions"
+        "800",
+        "200",
+        "0.8",
+        "50"
       ],
-      "answer": 0,
-      "explanation": "A left join preserves every student and fills missing submission fields with NULL."
+      "answer": 3,
+      "explanation": "Average concurrency equals throughput times average time in the system. Multiplying 200 per second by 0.25 seconds gives 50 requests.",
+      "followUp": "Why would sizing a pool for exactly 50 still cause queuing?"
     },
     {
-      "prompt": "A bank account exposes deposit() but keeps its balance private. What does this protect?",
+      "prompt": "Responses have a median of 40 ms and a p99 of 3 seconds. Which statement best describes that p99?",
       "options": [
-        "Only the package name",
-        "The method signature",
-        "The account’s invariants"
+        "The average response takes 3 seconds",
+        "99% take longer than 3 seconds",
+        "Roughly 99% finish within 3 seconds",
+        "The slowest response takes exactly 3 seconds"
       ],
       "answer": 2,
-      "explanation": "Encapsulation lets the object enforce rules about its own state."
+      "explanation": "The 99th percentile is a threshold in the observed distribution. It says little about the maximum, and the median can hide slow requests.",
+      "followUp": "What would you measure to isolate slow downstream calls?"
     },
     {
-      "prompt": "A client retries a request after a timeout. What helps avoid a duplicate order?",
+      "prompt": "A client gets HTTP 429 with Retry-After set to 30 seconds. Many identical clients are active. Which retry policy best avoids a synchronized spike?",
       "options": [
-        "A larger response",
-        "An idempotency key",
-        "A new order ID on every retry"
+        "Retry immediately until success",
+        "Wait at least 30 seconds, add jitter and cap retries",
+        "Retry every millisecond for 30 seconds",
+        "Launch a second request for each rejection"
       ],
       "answer": 1,
-      "explanation": "Reuse a request key so the server can identify a repeated operation."
+      "explanation": "Respecting the delay lets the server recover. Jitter spreads requests across time, and a retry budget bounds the extra load.",
+      "followUp": "Which operations would you avoid retrying automatically?"
+    },
+    {
+      "prompt": "A server has four worker threads. All four submit subtasks to the same pool, then block waiting for them. Why does progress stop?",
+      "options": [
+        "No worker is free to run the queued subtasks",
+        "The operating system prohibits nested tasks",
+        "The tasks must share a database lock",
+        "The queue needs a larger capacity"
+      ],
+      "answer": 0,
+      "explanation": "All execution slots are occupied by waiting parents. More queue space does not create workers. Compose results asynchronously or avoid blocking on the same bounded pool.",
+      "followUp": "Would doubling the worker count eliminate the risk for arbitrary load?"
     }
   ]
 }

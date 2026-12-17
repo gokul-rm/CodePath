@@ -2,6 +2,16 @@
 
 CodePath builds a daily practice set around a LeetCode profile and target company. Return from a problem to verify a fresh acceptance, review your elapsed time and see which topic to practise next.
 
+## Code Space and mock interviews
+
+Open **CodePath-Space.html** for the full-window visualiser. It includes the complete study app. The back control returns to your dashboard. For the usual CodePath start screen, open **CodePath-Prep.html** and choose **Code Space** or **Mock interviews** on the first screen or in Study tools. Both work without a LeetCode connection in this edition.
+
+**Code Space** opens on a live binary search comparison. Select a number to run a new search, or choose another example from the menu at the top. Animation shows the data moving, and Flowchart shows the current operation and its outcomes. Both views follow the same timeline. Press F to toggle full screen, Space to play or pause, and the left or right arrow key to step when the scene has focus. The settings menu includes a reduced-motion option. The sky illustration, fonts and simulation are bundled in each HTML file. The moving lines connect input values to a decision or operation. The green path is the chosen outcome, and the dashed path is skipped. Watch the pointer labels and remaining range as the search narrows. Use **Restart** to replay from the first input, the pass menu to jump between iterations, and **Code** to see the current source line. Select **Paste code**, paste a single Java or JavaScript function and check the suggested inputs. Select **Visualise code**. Play, pause, move one step at a time or scrub to any step. You can also transfer a snippet from **Solution review**. This local simulator supports numeric and boolean expressions, flat arrays, simple loops and branches. It has no access to host functions. Classes with multiple methods, recursion, strings and arbitrary library calls are outside its scope. Arrays are limited to 100 items and a trace to 1,000 steps, with additional work and memory bounds. Treat the trace as a learning aid. Verify the solution with a compiler or test runner.
+
+**Mock interviews** offers a ten-minute mixed round or a five-minute topic round. Each has five questions. Completed mixed rounds rotate through 50 distinct scenarios before repeating. Each answer includes a rationale and a follow-up for spoken practice. Only the selected options count toward the score.
+
+See [verification and release limits](docs/04-VERIFICATION.md) before hosting the server.
+
 ## Choose your version
 
 | Version | How to open it | Verification and review |
@@ -97,7 +107,7 @@ Start with [the first lesson](docs/01-FIRST-LESSON.md). Then use [the feature gu
 - Register, log in and log out through Spring Security. BCrypt stores password hashes. A signed JWT identifies each account. Logging out ends all current sessions for that account.
 - Save, edit, bookmark, search, filter, review and delete solved problems. JSON import accepts a list of 1 to 200 entries. See the expandable example inside the library.
 - Review intervals are 1, 3, 7, 15, 30 and 60 days. Recall is self-reported. Notes stay hidden until you request them.
-- Java recommendations prioritise due topics, low accuracy, recent mistakes and your selected focus when a matching exercise exists. Seven coding exercises include four test cases each. The question bank has five topic rounds and a mixed round drawn from those questions.
+- Java recommendations prioritise due topics, low accuracy, recent mistakes and your selected focus when a matching exercise exists. Seven coding exercises include four test cases each. The bank contains ten scenarios per topic. Each mixed round draws one from each topic.
 - SQL and OOP practice use multiple choice. Mock interviews are timed technical knowledge checks. Explanations come from the question bank. No model or speech evaluation is involved.
 - Company practice ranks questions from interview reports using the learner's history. The Roadmap page manages the interview date and project milestones.
 - PublicProgress reads recent submission records and totals. StudySync keeps a separate activity journal for each signed-in learner. The daily planner and verification rules are shared by the two React editions.

@@ -38,7 +38,10 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     return embedded ? JSON.parse(embedded.textContent) : null
   })
   const [saved] = useState(() => (offline ? read(base) || initial : null))
-  const [setup, configure] = useState(() => !data.feed && !saved?.handle && !read(base + '.skip'))
+  const [setup, configure] = useState(() =>
+    !data.feed && !saved?.handle && !read(base + '.skip') &&
+    !['#space','#/space','#interview','#/interview'].includes(window.location.hash) &&
+    !(offline && !window.location.hash && document.body.dataset.start==='space'))
   const [feed, setFeed] = useState(data.feed || saved?.feed || null)
   const [target, setTarget] = useState(saved?.company || data.user.company || '')
   const [handle, name] = useState(data.feed?.handle || saved?.handle || '')

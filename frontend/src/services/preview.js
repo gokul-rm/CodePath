@@ -1,3 +1,4 @@
+import { makeRound } from '../utils/round.js'
 import bank from '../../../backend/src/main/resources/questions.json'
 import coding from '../../../backend/src/main/resources/coding.json'
 import { dayOf, shift, schedule, summarize } from '../utils/study'
@@ -83,12 +84,19 @@ export async function localApi(method, url, body) {
       seconds = kind === 'Mock' ? 600 : kind === 'Daily' ? 1200 : 300
     quiz = { kind, id: newId(), start: Date.now(), seconds }
     const exercise = kind === 'Daily' ? { ...pick(), example: pick().cases[0] } : null
-    return { ...quiz, questions: bank[kind] || [], exercise }
+    const completed = data.attempts.filter(a => a.kind === kind).length
+    quiz.round = exercise ? [] : makeRound(bank, kind, completed)
+    const questions = quiz.round.map(({prompt, options, topic}) => ({prompt, options, topic}))
+    return { id: quiz.id, kind, seconds, questions, exercise }
   } else if (url.startsWith('/tests/') && quiz?.id === id && quiz.kind !== 'Daily') {
     const { kind, start, seconds } = quiz,
       elapsed = Math.floor((Date.now() - start) / 1000)
     if (elapsed > seconds + 5) throw Error('Time expired. Please restart.')
-    const feedback = bank[kind],
+    if (!Array.isArray(body.answers) || body.answers.length !== quiz.round.length)
+      throw Error('Check the answer count.')
+    if (body.answers.some((a,i) => !Number.isInteger(a) || a < -1 || a >= quiz.round[i].options.length))
+      throw Error('Invalid answer.')
+    const feedback = quiz.round,
       score = feedback.filter((q, i) => q.answer === body.answers[i]).length
     result = { score, total: feedback.length, feedback }
     data.attempts.unshift({

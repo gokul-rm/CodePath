@@ -8,6 +8,7 @@ import jakarta.persistence.LockModeType;
 
 public interface AttemptRepository extends JpaRepository<Attempt, Long> {
     List<Attempt> findByUserIdAndFinishedTrueOrderByIdDesc(Long userId);
+    long countByUserIdAndKindAndFinishedTrue(Long userId, String kind);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findByIdAndUserId(Long id, Long userId);
 }

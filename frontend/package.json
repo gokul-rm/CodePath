@@ -8,7 +8,7 @@
     "build": "vite build",
     "test": "node --test",
     "preview": "vite preview",
-    "build:local": "esbuild src/preview.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --outfile=../extension/app.js && esbuild src/main.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --outfile=../backend/src/main/resources/static/assets/main.js && node build-local.mjs"
+    "build:local": "esbuild src/preview.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.png=dataurl --outfile=../extension/app.js && esbuild src/main.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.png=dataurl --outfile=../backend/src/main/resources/static/assets/main.js && node build-local.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
