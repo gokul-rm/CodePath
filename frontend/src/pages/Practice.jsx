@@ -12,6 +12,8 @@ import {
   X,
   Save,
   Download,
+  ArrowRight,
+  CheckCircle2,
 } from 'lucide-react'
 import { Row, PageTitle } from './Workspace'
 import { formatTime, nice } from '../utils/study'
@@ -68,52 +70,104 @@ export function Practice({ data, page, start }) {
       </div>
     )
   const list = page === 'quiz' ? ['SQL', 'OOP'] : ['Mock', 'DSA', 'Java', 'Systems', 'SQL', 'OOP']
+  return <RoundPicker {...{ list, data, start, page }} />
+}
+
+function RoundPicker({ list, data, start, page }) {
+  const [kind, setKind] = useState(list[0])
+  const preview = useRef(null)
+  const [title, Icon, , detail] = kinds[kind]
+  const attempts = data.attempts.filter((a) => a.kind === kind)
+  const last = attempts[0]
+  const best = Math.max(0, ...attempts.map((a) => a.score))
   return (
     <div className="stack">
       <PageTitle title={page === 'quiz' ? 'SQL & OOP practice' : 'Mock interviews'}>
-        Solve five real-world scenarios. After each round, review the reasoning and practise a follow-up aloud.
+        Choose a round. After each session, review your answers and try a follow-up aloud.
       </PageTitle>
-      <div className="grid2 top">
-        <section className="panel list">
-          <h2>Choose a round</h2>
-          {list.map((k) => {
-            const [title, icon, tone, detail] = kinds[k]
-            return (
-              <Row
-                key={k}
-                {...{ title, icon, tone }}
-                detail={detail + ' · ' + (k === 'Mock' ? '10' : '5') + ' min'}
-                onClick={() => start(k)}
-              />
-            )
-          })}
+      <div className="tw-grid tw-items-start tw-gap-5 lg:tw-grid-cols-[1.3fr_1fr] lg:tw-grid-rows-[auto_1fr]">
+        <section className="panel lg:tw-row-span-2">
+          <div className="between tw-mb-4">
+            <h2>Choose a round</h2>
+            <small>{list.length} topics</small>
+          </div>
+          <div className="tw-grid tw-gap-2 sm:tw-grid-cols-2" role="group" aria-label="Round type">
+            {list.map((k) => {
+              const [label, Symbol, tone, summary] = kinds[k]
+              return (
+                <button
+                  key={k}
+                  aria-pressed={k === kind}
+                  onClick={() => {
+                    setKind(k)
+                    if (preview.current.getBoundingClientRect().top < 0)
+                      preview.current.scrollIntoView({
+                        block: 'center',
+                        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                          ? 'instant'
+                          : 'smooth',
+                      })
+                  }}
+                  className="tw-relative tw-flex tw-min-w-0 tw-justify-start tw-gap-3 tw-rounded-xl tw-border tw-border-solid tw-border-edge tw-p-3 tw-text-left tw-transition-all hover:tw-bg-raised aria-pressed:tw-border-brand aria-pressed:tw-bg-tint sm:tw-flex-col sm:tw-items-start sm:tw-p-4"
+                >
+                  <span className={'tile ' + tone}>
+                    <Symbol />
+                  </span>
+                  <span className="tw-min-w-0 tw-pr-4 sm:tw-pr-0">
+                    <strong className="tw-block tw-leading-snug">{label}</strong>
+                    <small className="tw-mt-1 !tw-text-xs">{summary}</small>
+                  </span>
+                  {kind === k && (
+                    <CheckCircle2 className="tw-absolute tw-right-3 tw-top-3 tw-text-highlight" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </section>
-        <section className="panel">
-          <h2>Recent results</h2>
-          {data.attempts.filter((a) => list.includes(a.kind)).length === 0 && (
-            <p>Complete a round to record your first result.</p>
-          )}
-          {data.attempts
-            .filter((a) => list.includes(a.kind))
-            .slice(0, 8)
-            .map((a) => (
-              <div key={a.id} className="between line">
-                <span>
-                  {a.kind} · {nice(a.day)}
-                </span>
-                <b>
-                  {a.score}/{a.total}
-                </b>
-              </div>
-            ))}
-          {page === 'interview' && (
-            <>
-              <h3>Rehearse aloud</h3>
-              <p>
-                Explain your approach before choosing an answer. Discuss an edge case, the cost and
-                one alternative. Only selected answers are graded.
+        <div className="tw-grid tw-min-w-0 tw-gap-5 max-lg:tw-row-start-1">
+          <section ref={preview} className="nightPanel tw-p-5 sm:tw-p-7">
+            <div className="tw-flex tw-items-center tw-gap-2 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-widest tw-text-orange-300">
+              <Icon size={17} /> {kind === 'Mock' ? '10' : '5'} min · 5 questions
+            </div>
+            <div key={kind} className="motion-safe:tw-animate-enter">
+              <h2 className="tw-mt-4 tw-text-2xl tw-font-bold">{title}</h2>
+              <p className="tw-mb-5 tw-text-sm">
+                {detail}. Explain your reasoning before choosing an answer.
               </p>
+            </div>
+            <button className="primary tw-w-full" onClick={() => start(kind)}>
+              Start round <ArrowRight />
+            </button>
+          </section>
+        </div>
+        <section className="panel lg:tw-col-start-2 lg:tw-row-start-2">
+          <h2>Round history</h2>
+          {last ? (
+            <>
+              <div className="tw-my-4 tw-grid tw-grid-cols-3 tw-gap-2">
+                {[
+                  ['Attempts', attempts.length],
+                  ['Latest', last.score + '/' + last.total],
+                  ['Best', best + '/5'],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <small>{label}</small>
+                    <b className="tw-text-xl">{value}</b>
+                  </div>
+                ))}
+              </div>
+              {attempts.slice(0, 4).map((a) => (
+                <div className="between line" key={a.id}>
+                  <small>{nice(a.day)}</small>
+                  <strong>
+                    {a.score}/{a.total}
+                  </strong>
+                </div>
+              ))}
             </>
+          ) : (
+            <p className="tw-text-sm">Finish this round to see your scores here.</p>
           )}
         </section>
       </div>
@@ -184,23 +238,43 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
     if (grade || !time || confirm('End this session without a score?')) leave()
   }
   return (
-    <div className="session" ref={container} role="dialog" aria-modal="true" aria-label="Practice session">
+    <div
+      className="session"
+      ref={container}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Practice session"
+    >
       <div className="exam stack">
+        {!grade && (
+          <div className="tw-mb-5 tw-h-1 tw-overflow-hidden tw-rounded-full tw-bg-raised">
+            <div
+              className="tw-h-full tw-bg-brand tw-transition-[width] tw-duration-300"
+              style={{ width: (time / test.seconds) * 100 + '%' }}
+            />
+          </div>
+        )}
         <div className="between">
           <strong>{exercise?.title || kinds[kind][0]}</strong>
           <div className="row">
             <span className="row clock">
               <Clock3 size={18} />
-              {formatTime(time)}
+              <span className={time < 60 ? 'tw-text-red-400' : ''}>{formatTime(time)}</span>
             </span>
             <button className="icon" aria-label="End session" onClick={close}>
               <X />
             </button>
           </div>
         </div>
-        {error && <p role="alert" className="warn">{error}</p>}
+        {error && (
+          <p role="alert" className="warn">
+            {error}
+          </p>
+        )}
         {error && !time && !grade && !exercise && (
-          <button className="soft" disabled={busy} onClick={finish}>Retry submission</button>
+          <button className="soft" disabled={busy} onClick={finish}>
+            Retry submission
+          </button>
         )}
         {grade ? (
           <section className="panel stack">
@@ -221,7 +295,14 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
             ) : (
               questions.map((item, i) => (
                 <div className="line reviewAnswer" key={i}>
-                  <small>{item.topic} · {answers[i] === -1 ? 'Skipped' : answers[i] === grade.feedback[i].answer ? 'Correct' : 'Review'}</small>
+                  <small>
+                    {item.topic} ·{' '}
+                    {answers[i] === -1
+                      ? 'Skipped'
+                      : answers[i] === grade.feedback[i].answer
+                        ? 'Correct'
+                        : 'Review'}
+                  </small>
                   <strong>
                     {i + 1}. {item.prompt}
                   </strong>
@@ -230,7 +311,9 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                   </p>
                   <p>Correct answer — {item.options[grade.feedback[i].answer]}</p>
                   <p>{grade.feedback[i].explanation}</p>
-                  <p className="followUp"><b>Follow-up</b> {grade.feedback[i].followUp}</p>
+                  <p className="followUp">
+                    <b>Follow-up</b> {grade.feedback[i].followUp}
+                  </p>
                 </div>
               ))
             )}
@@ -305,13 +388,22 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
                 </button>
               ))}
             </div>
-            <div><small>{q.topic} · Question {index + 1} of {questions.length}</small>
-            <h2 style={{marginTop:8}}>{q.prompt}</h2></div>
+            <div key={index} className="motion-safe:tw-animate-enter">
+              <small>
+                {q.topic} · Question {index + 1} of {questions.length}
+              </small>
+              <h2 className="tw-mt-2 tw-text-xl tw-leading-snug">{q.prompt}</h2>
+            </div>
             {q.options.map((text, i) => (
-              <label className="choice option" key={i}>
+              <label
+                className="choice option motion-safe:tw-animate-enter"
+                key={index + '-' + i}
+                style={{ animationDelay: i * 35 + 'ms' }}
+              >
                 <input
                   type="radio"
-                  name="choice" value={i}
+                  name="choice"
+                  value={i}
                   checked={answers[index] === i}
                   disabled={!time || busy}
                   onChange={() => choose(answers.map((a, j) => (j === index ? i : a)))}
@@ -320,7 +412,11 @@ export function Session({ data, test, leave, api, execute, fetchData, busy, erro
               </label>
             ))}
             <div className="between">
-              <button className="soft" disabled={busy || index === 0} onClick={() => focus(index - 1)}>
+              <button
+                className="soft"
+                disabled={busy || index === 0}
+                onClick={() => focus(index - 1)}
+              >
                 Previous
               </button>
               {index === questions.length - 1 ? (

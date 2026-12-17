@@ -28,7 +28,7 @@ import {
   GraduationCap,
   Settings,
 } from 'lucide-react'
-import Desk from '../components/Desk'
+import SearchLab from '../components/SearchLab'
 import { dateOf, nice, topics, formatTime, pct, safeUrl, shift } from '../utils/study'
 
 export const projectTasks = [
@@ -39,8 +39,8 @@ export const projectTasks = [
 ]
 export function PageTitle({ title, children }) {
   return (
-    <div className="intro min-w-0">
-      <h1>{title}</h1>
+    <div className="intro tw-min-w-0 tw-max-w-3xl">
+      <h1 className="tw-text-[clamp(26px,3vw,36px)] tw-tracking-[-.045em]">{title}</h1>
       {children && <p>{children}</p>}
     </div>
   )
@@ -144,13 +144,20 @@ function List({ items }) {
 }
 function Week({ stats, data }) {
   const [prev, set] = useState(false)
+  const [selected, pickDay] = useState(null)
   const week = stats.week.map((d) => (prev ? shift(d, -7) : d))
   const total = week.reduce((s, d) => s + (stats.counts[d] || 0), 0)
   return (
     <section className="panel weekly">
       <div className="between">
         <h2>Weekly activity</h2>
-        <button className="mini" onClick={() => set(!prev)}>
+        <button
+          className="mini"
+          onClick={() => {
+            set(!prev)
+            pickDay(null)
+          }}
+        >
           {prev ? 'Previous 7 days' : 'Last 7 days'}
           <RefreshCw />
         </button>
@@ -160,8 +167,11 @@ function Week({ stats, data }) {
       </div>
       <div className="chart">
         {week.map((d) => (
-          <div
+          <button
             key={d}
+            aria-pressed={selected === d}
+            aria-label={nice(d) + ' · ' + (stats.counts[d] || 0) + ' activities'}
+            onClick={() => pickDay(d === selected ? null : d)}
             title={nice(d) + ' · ' + (stats.counts[d] || 0)}
             className={d === data.day ? 'today' : ''}
           >
@@ -176,9 +186,23 @@ function Week({ stats, data }) {
               />
             </div>
             <small>{nice(d, { weekday: 'short' })}</small>
-          </div>
+          </button>
         ))}
       </div>
+      {selected && (
+        <div
+          key={selected}
+          className="tw-mb-4 tw-rounded-xl tw-bg-raised tw-p-3 tw-text-sm motion-safe:tw-animate-enter"
+          role="status"
+        >
+          <strong>{nice(selected)}</strong>
+          <small>
+            {data.problems.filter((p) => p.solvedOn === selected).length} saved ·{' '}
+            {data.reviews.filter((r) => r.day === selected).length} reviews ·{' '}
+            {data.attempts.filter((a) => a.day === selected).length} assessments
+          </small>
+        </div>
+      )}
       <div className="between foot">
         <span>
           <Target />
@@ -227,36 +251,26 @@ export function Home(ctx) {
     greeting = n < 12 ? 'Good morning' : n < 17 ? 'Good afternoon' : 'Good evening'
   return (
     <div className="stack">
-      <section className="hero">
-        <Desk />
-        <div className="heroCopy">
-          <div className="eyebrow">
-            <span className="tinyline" />
+      <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
+        <div>
+          <div className="kicker tw-mb-1">
             {nice(data.day, { weekday: 'long', month: 'long', day: 'numeric' })}
           </div>
           <h1>
-            {greeting}, {data.user.fullName.split(' ')[0]}!
+            {greeting}
+            {data.user.fullName === 'Learner' ? '' : ', ' + data.user.fullName.split(' ')[0]}.
           </h1>
-          <p>
-            {stats.due.length
-              ? 'You have ' +
-                stats.due.length +
-                ' ' +
-                (stats.due.length === 1 ? 'problem' : 'problems') +
-                ' ready for review.'
-              : first
-                ? items.filter((t) => !t.done).length === 1
-                  ? 'One activity left in today’s plan.'
-                  : items.filter((t) => !t.done).length + ' activities left in today’s plan.'
-                : 'You’ve finished today’s plan. See how you did.'}
-          </p>
-          <button className="darkBtn" onClick={() => go(first ? 'plan' : 'analytics')}>
-            <Play fill="currentColor" />
-            {first ? 'Start today’s plan' : 'View progress'}
-          </button>
         </div>
-      </section>
-      <section className="metrics panel">
+        <button
+          className="soft !tw-px-3 max-sm:!tw-text-xs"
+          onClick={() => go(first ? 'plan' : 'analytics')}
+        >
+          {first ? <Play /> : <ChartNoAxesColumn />}
+          {first ? 'Plan · ' + items.filter((t) => t.done).length + '/' + items.length : 'Progress'}
+        </button>
+      </div>
+      <SearchLab explore={ctx.explore} />
+      <section className="metrics">
         {[
           [BookOpen, 'Problems solved', data.problems.length, 'library', 'blue'],
           [History, 'Due for review', stats.due.length, 'revision', 'amber'],
@@ -362,7 +376,7 @@ export function Analytics(ctx) {
       </div>
       <section className="panel">
         <h2>Last 30 days</h2>
-        <div className="heat select-none">
+        <div className="heat tw-select-none">
           {stats.month.map((d) => (
             <span key={d} className={stats.counts[d] ? 'active' : ''} title={nice(d)}>
               {stats.counts[d] || 0}
@@ -377,7 +391,7 @@ export function Analytics(ctx) {
         <p>
           Independent recall {percent(stats.retention)} · Average review time {mean}
         </p>
-        <div className="row flex-wrap">
+        <div className="row tw-flex-wrap">
           {['Easy', 'Medium', 'Hard'].map((x) => (
             <small className={'badge ' + x} key={x}>
               {x} {data.problems.filter((p) => p.difficulty === x).length}

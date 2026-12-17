@@ -2,11 +2,25 @@
 
 CodePath builds a daily practice set around a LeetCode profile and target company. Return from a problem to verify a fresh acceptance, review your elapsed time and see which topic to practise next.
 
+## Run the React workspace
+
+The interface uses React 19 and Tailwind CSS. The [React components](frontend/src/components) and [pages](frontend/src/pages) are shared by the Vite app, the Spring client and the extension. For a browser-only workspace with no sign-in or database, run these commands with Node 22.12+.
+
+```sh
+cd frontend
+npm ci
+npm run dev:local
+```
+
+Open the URL shown by Vite. Pick any number in the dashboard’s binary search tree, then choose **Explore in Code Space** to inspect the same search. Use **Ctrl K** or **⌘ K** to find a page or saved problem. Select a day on the activity chart for its breakdown. LeetCode linking is optional.
+
+**Build and test.** Run `npm test` for the logic tests and `npm run test:ui` for the responsive browser checks with Chrome installed. `npm run build` creates the connected Vite client. `npm run build:local` compiles React and Tailwind for Spring, the extension and the two optional single-file downloads. Those downloads are generated from the React source.
+
 ## Code Space and mock interviews
 
-Open **CodePath-Space.html** for the full-window visualiser. It includes the complete study app. The back control returns to your dashboard. For the usual CodePath start screen, open **CodePath-Prep.html** and choose **Code Space** or **Mock interviews** on the first screen or in Study tools. Both work without a LeetCode connection in this edition.
+Open **CodePath-Space.html** for the full-window visualiser. It includes the complete study app. The back control returns to your dashboard. For the usual CodePath start screen, open **CodePath-Prep.html** and choose **Code Space** or **Mock interviews** from the dashboard or navigation. Both work without a LeetCode connection in this edition.
 
-**Code Space** opens on a live binary search comparison. Select a number to run a new search, or choose another example from the menu at the top. Animation shows the data moving, and Flowchart shows the current operation and its outcomes. Both views follow the same timeline. Press F to toggle full screen, Space to play or pause, and the left or right arrow key to step when the scene has focus. The settings menu includes a reduced-motion option. The sky illustration, fonts and simulation are bundled in each HTML file. The moving lines connect input values to a decision or operation. The green path is the chosen outcome, and the dashed path is skipped. Watch the pointer labels and remaining range as the search narrows. Use **Restart** to replay from the first input, the pass menu to jump between iterations, and **Code** to see the current source line. Select **Paste code**, paste a single Java or JavaScript function and check the suggested inputs. Select **Visualise code**. Play, pause, move one step at a time or scrub to any step. You can also transfer a snippet from **Solution review**. This local simulator supports numeric and boolean expressions, flat arrays, simple loops and branches. It has no access to host functions. Classes with multiple methods, recursion, strings and arbitrary library calls are outside its scope. Arrays are limited to 100 items and a trace to 1,000 steps, with additional work and memory bounds. Treat the trace as a learning aid. Verify the solution with a compiler or test runner.
+**Code Space** opens on a live binary search comparison. Select a number to run a new search, or choose another example from the menu at the top. Animation shows the data moving, and Flowchart shows the current operation and its outcomes. Both views follow the same timeline. Press F to toggle full screen, Space to play or pause, and the left or right arrow key to step when the scene has focus. The settings menu includes a reduced-motion option. The sky illustration, fonts and simulation are bundled in each HTML file. The moving lines connect input values to a decision or operation. The green path is the chosen outcome, and the dashed path is skipped. Watch the pointer labels and remaining range as the search narrows. Use **Restart** to replay from the first input, the pass menu to jump between iterations, and **Code** to see the current source line. Click an executed line to jump to its next visit, or choose **Steps** to explore the execution history. Select **Paste code**, paste a single Java or JavaScript function and check the suggested inputs. Select **Visualise code**. Play, pause, move one step at a time or scrub to any step. You can also transfer a snippet from **Solution review**. This local simulator supports numeric and boolean expressions, flat arrays, simple loops and branches. It has no access to host functions. Classes with multiple methods, recursion, strings and arbitrary library calls are outside its scope. Arrays are limited to 100 items and a trace to 1,000 steps, with additional work and memory bounds. Treat the trace as a learning aid. Verify the solution with a compiler or test runner.
 
 **Mock interviews** offers a ten-minute mixed round or a five-minute topic round. Each has five questions. Completed mixed rounds rotate through 50 distinct scenarios before repeating. Each answer includes a rationale and a follow-up for spoken practice. Only the selected options count toward the score.
 
@@ -30,7 +44,7 @@ CodePath starts in dark mode. Use the sun or moon in the header to change the th
 
 Open **CodePath-Prep.html** in a recent browser with internet access. On a phone, download the file and choose Chrome or another browser that runs local HTML. A document viewer can suppress JavaScript. If the browser blocks local file requests, serve the file over localhost or use the full app below.
 
-1. Enter your public LeetCode username or profile link and choose a dream company. Select **Analyse my profile**. You can also explore the company shortlists first.
+1. Select **Connect LeetCode**. Enter your public LeetCode username or profile link and choose a dream company. Select **Analyse my profile**. You can also explore the company shortlists first.
 2. **Daily practice** selects a topic using your recent attempts, known solves and the company shortlist. Select **Dynamic Programming** to practise it now. You get three review problems and one related challenge when enough history is available. If you have fewer than three known solves, the remaining slots become challenges.
 3. Select **Solve** and submit on LeetCode using the linked username. Return to CodePath. The problem stays pending until a new Accepted submission appears for that problem on the same study day. Reopening the question keeps the original start time.
 4. **Profile analysis** compares practice counts and flags topics with unresolved attempts. Choose a topic to practise it. **Company prep** filters questions by difficulty, title, topic and prior progress.

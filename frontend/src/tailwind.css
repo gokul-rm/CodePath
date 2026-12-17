@@ -1,3 +1,187 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #f4f6fa;
+    --nav: #fcfdff;
+    --paper: #fff;
+    --ink: #111d31;
+    --dim: #516079;
+    --muted: #63738b;
+    --line: #dfe5ef;
+    --lift: #f2f5fa;
+    --warm: #994700;
+    --active: #fff0d9;
+    --track: #e4eaf3;
+    --accent: #ffb358;
+    --radius: 17px;
+    --shadow: 0 2px 5px #19345905, 0 8px 26px #14264f04;
+  }
+  :root[data-theme='dark'] {
+    --bg: #090f1c;
+    --nav: #0d1525;
+    --paper: #111b2d;
+    --ink: #f2f6ff;
+    --dim: #afbed6;
+    --muted: #94a6c3;
+    --line: #243149;
+    --lift: #19273e;
+    --active: #33291f;
+    --warm: #ffc079;
+    --accent: #ffb358;
+    --track: #24334e;
+    --shadow: 0 4px 18px #0000000d;
+  }
+  *,
+  ::before,
+  ::after {
+    border-style: solid;
+    border-width: 0;
+    border-color: var(--line);
+  }
+}
+
+@layer components {
+  .kicker {
+    @apply tw-text-[11px] tw-font-bold tw-uppercase tw-tracking-[.15em] tw-text-highlight;
+  }
+  .panel,
+  .modal {
+    @apply tw-transition-[background-color,border-color,box-shadow] tw-duration-200;
+  }
+  .layout .panel:not(.nextPractice),
+  .splash .panel {
+    @apply tw-rounded-2xl tw-border tw-border-solid tw-border-edge tw-bg-surface;
+  }
+  .layout .primary,
+  .splash .primary,
+  .linkForm .primary,
+  .layout .darkBtn {
+    @apply tw-rounded-xl tw-border-0 tw-bg-brand tw-font-semibold tw-text-slate-950 tw-shadow-sm tw-transition hover:tw-bg-orange-300;
+  }
+  .layout .soft,
+  .layout .icon,
+  .layout .item,
+  .layout .problem,
+  .layout .lcRow {
+    @apply tw-transition-colors tw-duration-200;
+  }
+  .layout .item:hover,
+  .layout .problem:hover,
+  .layout .lcRow:hover {
+    @apply tw-bg-raised;
+  }
+  .layout
+    :is(input:not([type='radio'], [type='checkbox'], [hidden]), select, textarea):focus-visible {
+    @apply tw-outline-none tw-ring-2 tw-ring-orange-400;
+  }
+  .layout .item .chev {
+    @apply tw-transition-transform;
+  }
+  .layout .item:hover .chev {
+    @apply tw-translate-x-1 tw-text-highlight;
+  }
+  .layout .overlay,
+  .layout .modal,
+  .layout .toast,
+  .layout .session,
+  .intro {
+    @apply motion-safe:tw-animate-enter;
+  }
+  .layout .option {
+    @apply tw-rounded-xl tw-transition-colors hover:tw-bg-raised;
+  }
+  .layout .option:has(input:checked) {
+    @apply tw-border-orange-400 tw-bg-tint;
+  }
+  .layout .wrap {
+    @apply tw-mx-auto tw-max-w-[1440px] tw-px-4 tw-pb-24 tw-pt-5 sm:tw-px-6 sm:tw-pt-7 min-[901px]:tw-pb-12 xl:tw-px-10;
+  }
+  .layout aside {
+    @apply tw-border-r tw-border-edge;
+  }
+  .layout aside nav button {
+    @apply tw-relative tw-rounded-xl tw-transition-all;
+  }
+  .layout aside nav button.selected {
+    @apply tw-bg-tint tw-font-semibold tw-text-highlight;
+  }
+  .layout aside nav button.selected:before {
+    content: '';
+    @apply tw-absolute tw-left-0 tw-h-4 tw-w-[3px] tw-rounded-full tw-bg-brand;
+  }
+  .layout header {
+    @apply tw-sticky tw-top-0 tw-z-[9] tw-border-b tw-border-edge tw-bg-white/90 tw-backdrop-blur-xl dark:tw-bg-[#0d1525]/90;
+  }
+  .layout .row.actions {
+    @apply tw-gap-1 sm:tw-gap-3;
+  }
+  .layout .metrics {
+    @apply tw-grid tw-grid-cols-2 tw-gap-3 tw-border-0 tw-bg-transparent tw-p-0 tw-shadow-none lg:tw-grid-cols-4;
+  }
+  .layout .metrics button {
+    @apply tw-gap-3 tw-rounded-2xl tw-border tw-border-solid tw-border-edge tw-bg-surface tw-p-3 tw-transition hover:tw-border-orange-400 sm:tw-p-5;
+  }
+  .layout .metrics .copy small {
+    @apply tw-whitespace-normal;
+  }
+  .layout .chart button {
+    @apply tw-min-w-0 tw-rounded-lg tw-py-1 tw-transition-colors hover:tw-bg-raised aria-pressed:tw-bg-tint;
+  }
+  .layout .chart button[aria-pressed='true'] .rail {
+    @apply tw-ring-1 tw-ring-orange-300;
+  }
+  .layout .chart .rail i {
+    @apply tw-transition-[height] tw-duration-500;
+  }
+  .navKey {
+    @apply tw-rounded-md tw-border tw-border-solid tw-border-edge tw-bg-surface tw-px-1.5 tw-py-0.5 tw-font-sans tw-text-[11px] tw-text-muted;
+  }
+  .nightPanel {
+    @apply tw-relative tw-isolate tw-overflow-hidden tw-rounded-[22px] tw-border tw-border-solid tw-border-[#314362] tw-bg-[#0c1934] tw-text-white;
+  }
+  .nightPanel:after {
+    content: '';
+    @apply tw-pointer-events-none tw-absolute tw-inset-0 tw-z-[-1];
+    background: linear-gradient(100deg, #08142cf7, #1122429c 55%, #0c15352e);
+  }
+  .practicePage .coachGrid { container-type: inline-size; }
+  .practicePage .coachGrid > .stack:first-child { container-type: inline-size; }
+  @container (max-width: 640px) {
+    .practicePage .nightPanel { @apply tw-grid-cols-1 tw-p-5; }
+  }
+  .nightPanel:before {
+    opacity: 0.95;
+  }
+  .nightPanel :is(h1, h2, b, strong) {
+    @apply tw-text-white;
+  }
+  .nightPanel p {
+    @apply tw-text-slate-200;
+  }
+  .layout .metrics button:hover,
+  .layout .item:hover {
+    @apply tw-shadow-sm;
+  }
+  @media (max-width: 900px) {
+    .layout.open aside {
+      @apply motion-safe:tw-animate-slide;
+    }
+    .layout header .row:first-child {
+      @apply tw-min-w-0 tw-gap-1.5;
+    }
+    .layout header strong {
+      @apply tw-truncate;
+    }
+    .layout .actions .connectBtn span,
+    .layout .actions .primary span {
+      @apply tw-hidden;
+    }
+    .layout .actions .connectBtn,
+    .layout .actions .primary {
+      @apply tw-h-9 tw-min-h-9 tw-w-9 tw-p-0;
+    }
+  }
+}

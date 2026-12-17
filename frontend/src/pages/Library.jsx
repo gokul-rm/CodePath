@@ -30,6 +30,12 @@ export function Library({ data, open, save, fail, busy }) {
     [status, set] = useState(''),
     [diff, level] = useState('')
   const file = useRef()
+  function clearFilters() {
+    q('')
+    filter('')
+    level('')
+    set('')
+  }
   const matches = data.problems.filter(
     (p) =>
       [p.title, p.pattern, p.topic, p.language]
@@ -89,27 +95,59 @@ export function Library({ data, open, save, fail, busy }) {
         </div>
       </div>
       <section className="panel stack">
-        <div className="filters">
-          <input
-            aria-label="Search problems"
-            type="search"
-            placeholder="Search title, pattern or topic"
-            value={search}
-            onChange={(e) => q(e.target.value)}
-          />
-          {[
-            [topic, filter, 'All topics', [...new Set(data.problems.map((p) => p.topic))]],
-            [diff, level, 'Difficulty', ['Easy', 'Medium', 'Hard']],
-            [status, set, 'All statuses', ['Due', 'Scheduled', 'Saved']],
-          ].map(([v, on, label, items]) => (
-            <select key={label} aria-label={label} value={v} onChange={(e) => on(e.target.value)}>
-              <option value="">{label}</option>
-              {items.map((t) => (
-                <option key={t}>{t}</option>
+        {data.problems.length > 0 && (
+          <>
+            <div
+              className="tw-flex tw-flex-wrap tw-items-center tw-gap-2"
+              role="group"
+              aria-label="Quick filters"
+            >
+              {[
+                ['', 'All'],
+                ['Due', 'Due now'],
+                ['Scheduled', 'Scheduled'],
+                ['Saved', 'Bookmarks'],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  aria-pressed={status === value}
+                  onClick={() => set(value)}
+                  className="tw-rounded-full tw-border tw-border-solid tw-border-edge tw-px-3 tw-py-2 tw-text-xs tw-text-muted tw-transition-colors hover:tw-bg-raised aria-pressed:tw-border-highlight aria-pressed:tw-bg-tint aria-pressed:tw-text-highlight"
+                >
+                  {label}
+                </button>
               ))}
-            </select>
-          ))}
-        </div>
+              <small className="tw-ml-auto">
+                {matches.length} of {data.problems.length}
+              </small>
+            </div>
+            <div className="filters !tw-grid-cols-1 sm:!tw-grid-cols-[2fr_1fr_1fr]">
+              <input
+                aria-label="Search problems"
+                type="search"
+                placeholder="Search title, pattern or topic"
+                value={search}
+                onChange={(e) => q(e.target.value)}
+              />
+              {[
+                [topic, filter, 'All topics', [...new Set(data.problems.map((p) => p.topic))]],
+                [diff, level, 'Difficulty', ['Easy', 'Medium', 'Hard']],
+              ].map(([v, on, label, items]) => (
+                <select
+                  key={label}
+                  aria-label={label}
+                  value={v}
+                  onChange={(e) => on(e.target.value)}
+                >
+                  <option value="">{label}</option>
+                  {items.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              ))}
+            </div>
+          </>
+        )}
         {!matches.length ? (
           <div className="empty">
             <BookOpen />
@@ -121,10 +159,16 @@ export function Library({ data, open, save, fail, busy }) {
                 ? 'Try a different topic or search term.'
                 : 'Save a solution, hide your notes and test your recall tomorrow.'}
             </p>
-            <button className="primary" onClick={() => open({ type: 'entry' })}>
-              <Plus />
-              Add problem
-            </button>
+            {data.problems.length ? (
+              <button className="soft" onClick={clearFilters}>
+                Reset filters
+              </button>
+            ) : (
+              <button className="primary" onClick={() => open({ type: 'entry' })}>
+                <Plus />
+                Add problem
+              </button>
+            )}
           </div>
         ) : (
           matches.map((p) => (

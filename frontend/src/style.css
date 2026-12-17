@@ -392,8 +392,7 @@ header strong {
 .top {
   align-items: start;
 }
-.panel,
-.hero {
+.panel {
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--paper);
@@ -402,18 +401,6 @@ header strong {
 }
 .panel {
   padding: 24px 26px;
-}
-.hero {
-  background: var(--hero);
-  border-color: #e9ba663b;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.heroCopy {
-  position: relative;
-  padding: 29px 34px 30px;
-  width: 65%;
 }
 .eyebrow {
   display: flex;
@@ -427,30 +414,6 @@ header strong {
   width: 21px;
   height: 2px;
   background: #f59e0b;
-}
-.hero h1 {
-  margin: 11px 0 7px;
-  font-size: clamp(1.7rem, 2.45vw, 2.35rem);
-}
-.hero p {
-  margin-top: 0;
-  color: #655c4d;
-  font-size: 0.965rem;
-}
-[data-theme='dark'] .hero p {
-  color: #e6d6c1;
-}
-.hero button {
-  margin-top: 21px;
-  padding: 12px 18px;
-}
-.desk {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 47%;
-  height: 100%;
-  z-index: -1;
 }
 .metrics {
   display: grid;
@@ -628,7 +591,7 @@ header strong {
   gap: 6px;
   margin: 16px 0 22px;
 }
-.chart > div {
+.chart > button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1024,9 +987,6 @@ pre {
   .panel:not(.metrics) {
     padding: 21px;
   }
-  .heroCopy {
-    padding: 25px;
-  }
   .grid2 {
     grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
   }
@@ -1045,9 +1005,6 @@ pre {
   }
   .wrap {
     padding: 23px;
-  }
-  .desk {
-    width: 42%;
   }
 }
 @media (max-width: 900px) {
@@ -1073,12 +1030,6 @@ pre {
   }
   .weekly .between {
     flex-wrap: wrap;
-  }
-  .heroCopy {
-    width: 65%;
-  }
-  .hero p {
-    max-width: 320px;
   }
 }
 @media (max-width: 740px) {
@@ -1108,28 +1059,6 @@ pre {
   header .row:first-child {
     gap: 10px;
   }
-  .heroCopy {
-    padding: 23px;
-    width: 72%;
-  }
-  .hero h1 {
-    font-size: 1.55rem;
-  }
-  .hero p {
-    font-size: 0.88rem;
-    max-width: 65%;
-  }
-  .desk {
-    width: 48%;
-    height: auto;
-    top: auto;
-    bottom: 0;
-    right: -12px;
-  }
-  .hero button {
-    font-size: 0.81rem;
-    padding: 10px 13px;
-  }
   .problem {
     gap: 7px;
   }
@@ -1144,9 +1073,6 @@ pre {
   }
   .date {
     display: none;
-  }
-  .hero .eyebrow {
-    font-size: 0.65rem;
   }
   .panel:not(.metrics) {
     padding: 18px;
@@ -1188,25 +1114,6 @@ pre {
   .actions .primary:after {
     content: '';
     display: none;
-  }
-  .heroCopy {
-    padding: 20px;
-    width: 100%;
-  }
-  .hero h1 {
-    font-size: 1.45rem;
-  }
-  .desk {
-    width: 49%;
-    right: 0;
-    bottom: 2px;
-  }
-  .hero p {
-    max-width: 54%;
-    line-height: 1.45;
-  }
-  .hero button {
-    margin-top: 14px;
   }
   .metrics button {
     padding: 0 10px;

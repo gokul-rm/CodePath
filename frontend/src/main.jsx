@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, useLocation, useNavigate } from 'react-router-dom'
 import App from './App'
 import { api } from './services/api'
-import './tailwind.css'
 
 function Connected() {
   const location = useLocation(),

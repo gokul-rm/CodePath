@@ -38,10 +38,7 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
     return embedded ? JSON.parse(embedded.textContent) : null
   })
   const [saved] = useState(() => (offline ? read(base) || initial : null))
-  const [setup, configure] = useState(() =>
-    !data.feed && !saved?.handle && !read(base + '.skip') &&
-    !['#space','#/space','#interview','#/interview'].includes(window.location.hash) &&
-    !(offline && !window.location.hash && document.body.dataset.start==='space'))
+  const [setup, configure] = useState(false)
   const [feed, setFeed] = useState(data.feed || saved?.feed || null)
   const [target, setTarget] = useState(saved?.company || data.user.company || '')
   const [handle, name] = useState(data.feed?.handle || saved?.handle || '')
@@ -151,7 +148,6 @@ export function useCoach({ api, data, offline, go, fetchData, notify, handleErro
   const pending = Object.values(visits).filter((v) => v.day === day && !verified[v.slug])
   const watched = pending.some((v) => now - v.started < 2 * 3600000)
   function back() {
-    store(base + '.skip', true)
     configure(false)
     warning('')
   }

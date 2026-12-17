@@ -25,7 +25,8 @@ import {
   CalendarDays,
 } from 'lucide-react'
 import Ridge from '../components/Ridge'
-import Desk, { Brand } from '../components/Desk'
+import SearchLab from '../components/SearchLab'
+import { Brand } from '../components/Desk'
 import {
   companySet,
   companyValid,
@@ -104,8 +105,8 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
     [company, setCompany] = useState(c.target),
     [file, setFile] = useState(null)
   return (
-    <div className="first">
-      <div className="firstNav">
+    <div className="tw-mx-auto tw-flex tw-min-h-dvh tw-max-w-[1240px] tw-flex-col tw-px-5 sm:tw-px-10">
+      <div className="tw-flex tw-min-h-20 tw-items-center tw-justify-between">
         <Brand />
         <div className="row">
           <button
@@ -119,27 +120,20 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
           {!offline && <button onClick={logout}>Sign out</button>}
         </div>
       </div>
-      <div className="firstBody">
-        <section className="pitch">
-          <div className="eyebrow">
-            <span className="tinyline" />
-            Daily LeetCode practice
+      <div className="tw-grid tw-flex-1 tw-items-center tw-gap-6 tw-pb-10 lg:tw-grid-cols-[1.12fr_1fr] lg:tw-gap-12">
+        <section className="nightPanel tw-flex tw-min-h-48 tw-flex-col tw-justify-end tw-p-7 lg:tw-min-h-[590px] lg:tw-p-12">
+          <div className="tw-text-xs tw-font-bold tw-uppercase tw-tracking-[.14em] tw-text-orange-300">
+            Daily practice
           </div>
-          <h1>
-            What should you
-            <br />
-            solve <span>next?</span>
+          <h1 className="tw-mt-4 tw-max-w-md tw-text-4xl tw-font-bold lg:tw-text-6xl">
+            What should you solve next?
           </h1>
-          <p>
-            Revisit three problems you’ve solved. Then try a related challenge that fits your target
-            company.
+          <p className="tw-mt-4 tw-max-w-sm">
+            Revisit problems you’ve solved and try a new challenge based on your target company.
           </p>
-          <div className="drawing">
-            <Desk />
-          </div>
         </section>
         <form
-          className="panel stack linkForm"
+          className="panel stack linkForm motion-safe:tw-animate-enter"
           onSubmit={(e) => {
             e.preventDefault()
             c.connect(user, company, file)
@@ -210,15 +204,36 @@ export function Onboard({ coach: c, dark, toggle, offline, logout, go }) {
             disabled={c.syncing}
             onClick={() => {
               c.back()
-              if (!c.linked) go('companies')
             }}
           >
-            {c.linked ? 'Back to my workspace' : 'Browse company questions first'}
+            Back to my workspace
           </button>
-          {!c.linked && <div className="between wraprow">
-            <button className="soft" type="button" disabled={c.syncing} onClick={() => { c.back(); go('space') }}>Code Space</button>
-            <button className="soft" type="button" disabled={c.syncing} onClick={() => { c.back(); go('interview') }}>Mock interviews</button>
-          </div>}
+          {!c.linked && (
+            <div className="between wraprow">
+              <button
+                className="soft"
+                type="button"
+                disabled={c.syncing}
+                onClick={() => {
+                  c.back()
+                  go('space')
+                }}
+              >
+                Code Space
+              </button>
+              <button
+                className="soft"
+                type="button"
+                disabled={c.syncing}
+                onClick={() => {
+                  c.back()
+                  go('interview')
+                }}
+              >
+                Mock interviews
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </div>
@@ -526,7 +541,7 @@ function CountBar({ coach: c }) {
     </div>
   )
 }
-export function CoachHome({ coach: c, go, openSpace }) {
+export function CoachHome({ coach: c, go, openSpace, explore }) {
   const { plan } = c,
     review = plan.tasks.filter((t) => t.type === 'review'),
     related = review.filter((q) => q.topic === plan.topic).length
@@ -534,26 +549,20 @@ export function CoachHome({ coach: c, go, openSpace }) {
   return (
     <div className="stack coach practicePage">
       <SyncStatus coach={c} />
-      <section className="hero planHero">
-        <div className="heroCopy">
-          <div className="eyebrow">
-            <span className="tinyline" />
-            Today's focus
-          </div>
+      <section className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4">
+        <div className="tw-max-w-2xl">
+          <div className="kicker">Today's focus</div>
           <h1>{plan.topic}</h1>
           <p>{prompts[plan.topic]}</p>
-          <div className="dayMeter">
-            <div>
-              {plan.tasks.map((task, i) => (
-                <i key={task.slug} className={i < count ? 'lit' : ''} />
-              ))}
-            </div>
-            <span>
-              {count} of {plan.tasks.length} verified
-            </span>
-          </div>
         </div>
-        <Ridge />
+        <div className="tw-min-w-36 tw-text-sm tw-font-semibold">
+          {count} of {plan.tasks.length} verified
+          <progress
+            className="tw-mt-2 tw-block tw-w-full"
+            max={plan.tasks.length || 1}
+            value={count}
+          />
+        </div>
       </section>
       <CountBar coach={c} />
       <div className="coachGrid">
@@ -606,6 +615,7 @@ export function CoachHome({ coach: c, go, openSpace }) {
               </small>
             </div>
           </section>
+          <SearchLab explore={explore} />
           <SubmissionReview coach={c} openSpace={openSpace} />
           <section className="panel more">
             <h2>History coverage</h2>
@@ -708,6 +718,22 @@ export function Company({ coach: c, go, data }) {
           Based on community interview reports.{' '}
           {c.linked ? 'Questions without a known solve appear first. ' : ''}Questions can change.
         </p>
+        <div
+          className="tw-mb-4 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
+          aria-label="Difficulty filters"
+          role="group"
+        >
+          {['', 'Easy', 'Medium', 'Hard'].map((d) => (
+            <button
+              key={d}
+              aria-pressed={level === d}
+              onClick={() => choose(d)}
+              className="tw-rounded-full tw-border tw-border-solid tw-border-edge tw-px-3 tw-py-2 tw-text-xs tw-text-muted hover:tw-bg-raised aria-pressed:tw-border-highlight aria-pressed:tw-bg-tint aria-pressed:tw-text-highlight"
+            >
+              {d || 'All'} · {base.filter((q) => !d || q.difficulty === d).length}
+            </button>
+          ))}
+        </div>
         <div className="row lcFilters">
           <input
             aria-label="Search company questions"
@@ -715,12 +741,7 @@ export function Company({ coach: c, go, data }) {
             value={search}
             onChange={(e) => find(e.target.value)}
           />
-          <select aria-label="Difficulty" value={level} onChange={(e) => choose(e.target.value)}>
-            <option value="">All levels</option>
-            {['Easy', 'Medium', 'Hard'].map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
+
           {c.linked && (
             <select
               aria-label="Progress"
@@ -737,7 +758,18 @@ export function Company({ coach: c, go, data }) {
         {matched.map((q) => (
           <Question key={q.slug} q={q} coach={c} />
         ))}
-        {!matched.length && <p>No matches. Try a different filter.</p>}
+        {!matched.length && (
+          <button
+            className="soft tw-my-4"
+            onClick={() => {
+              choose('')
+              find('')
+              setFilter('All')
+            }}
+          >
+            No matches · Reset filters
+          </button>
+        )}
         <div className="sources">
           <a href={directory[name].url} target="_blank" rel="noreferrer">
             CrackedPrep · {name} <ExternalLink size={13} />

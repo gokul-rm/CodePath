@@ -1,6 +1,7 @@
 node_modules/
 target/
 dist/
+dist-local/
 .env*
 .idea/
 *.iml

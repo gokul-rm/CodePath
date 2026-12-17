@@ -8,21 +8,25 @@
     "build": "vite build",
     "test": "node --test",
     "preview": "vite preview",
-    "build:local": "esbuild src/preview.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.png=dataurl --outfile=../extension/app.js && esbuild src/main.jsx --bundle --minify --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.png=dataurl --outfile=../backend/src/main/resources/static/assets/main.js && node build-local.mjs"
+    "build:local": "node build-local.mjs",
+    "dev:local": "vite --mode localapp",
+    "build:workspace": "vite build --mode localapp --outDir dist-local",
+    "test:ui": "npm run build:workspace && npm run build:local && node check-ui.mjs"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.5",
+    "@fontsource/inter": "^5.2.6",
     "axios": "^1.13.2",
     "lucide-react": "^0.548.0",
-    "@fontsource/inter": "^5.2.6"
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.5"
   },
   "devDependencies": {
-    "vite": "^7.2.0",
-    "tailwindcss": "^3.4.17",
     "autoprefixer": "^10.4.21",
+    "esbuild": "0.28.1",
+    "playwright-core": "1.66.0",
     "postcss": "^8.5.6",
-    "esbuild": "0.28.1"
+    "tailwindcss": "^3.4.17",
+    "vite": "^7.2.0"
   }
 }

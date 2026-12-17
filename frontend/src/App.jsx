@@ -20,14 +20,13 @@ import {
   X,
   LoaderCircle,
   LogOut,
-  Flame,
-  CalendarDays,
 } from 'lucide-react'
-import Desk, { Brand } from './components/Desk'
+import QuickFind from './components/QuickFind'
+import { Brand } from './components/Desk'
 import { Home, Plan, Analytics, Goals, Profile } from './pages/Workspace'
 import { Library, EntryForm, Review, Revisions } from './pages/Library'
 import { Practice, Session } from './pages/Practice'
-import { nice, summarize } from './utils/study'
+import { summarize } from './utils/study'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
@@ -40,20 +39,21 @@ import './coach.css'
 import './theme.css'
 import Space from './pages/Space'
 import './space.css'
+import './tailwind.css'
 
 const groups = [
   [
-    'LeetCode',
+    'Workspace',
     ['dashboard', 'Daily practice', LayoutDashboard],
+    ['space', 'Code Space', PanelsTopLeft],
     ['leetcode', 'Profile analysis', ChartNoAxesColumn],
     ['companies', 'Company prep', Building2],
   ],
   [
-    'Study tools',
+    'Practice',
     ['plan', 'Study checklist', CalendarCheck],
     ['library', 'My problems', BookOpen],
     ['revision', 'Recall practice', History],
-    ['space', 'Code Space', PanelsTopLeft],
     ['daily', 'Timed editor', CodeXml],
     ['interview', 'Mock interviews', Mic],
     ['quiz', 'SQL & OOP', Layers],
@@ -240,6 +240,13 @@ function StudyArea({
   handle,
 }) {
   const [snippet, setSnippet] = useState(null)
+  const [searchTarget, setSearchTarget] = useState(null)
+  useEffect(() => {
+    if (page !== 'space') setSearchTarget(null)
+  }, [page])
+  useEffect(() => {
+    document.title = (pages[page] || 'Daily practice') + ' · CodePath'
+  }, [page])
   const coach = useCoach({
     api,
     data,
@@ -267,8 +274,18 @@ function StudyArea({
     data,
     stats,
     snippet,
-    openSpace(code) { setSnippet(code); navigate('space') },
-    clearSnippet() { setSnippet(null) },
+    searchTarget,
+    explore(target) {
+      setSearchTarget(target)
+      navigate('space')
+    },
+    openSpace(code) {
+      setSnippet(code)
+      navigate('space')
+    },
+    clearSnippet() {
+      setSnippet(null)
+    },
     offline,
     open,
     save,
@@ -356,6 +373,13 @@ function StudyArea({
             <strong>{pages[p]}</strong>
           </div>
           <div className="row actions">
+            <QuickFind
+              groups={groups}
+              go={navigate}
+              data={data}
+              open={open}
+              disabled={!!(modal || test || menu)}
+            />
             <button className="date" onClick={() => navigate('companies')}>
               <Building2 /> {coach.target || 'Choose company'}
             </button>
@@ -391,7 +415,7 @@ function StudyArea({
             )}
           </div>
         </header>
-        <div className="wrap">
+        <div key={p} className="wrap motion-safe:tw-animate-enter">
           {data.memoryOnly && (
             <p className="warn">Storage is unavailable. Changes last until you close this page.</p>
           )}
@@ -399,6 +423,28 @@ function StudyArea({
           <Content key={p} {...ctx} page={p} logout={logout} />
         </div>
       </main>
+      <div
+        aria-label="Quick navigation"
+        role="navigation"
+        className="tw-fixed tw-inset-x-0 tw-bottom-0 tw-z-10 tw-grid tw-grid-cols-4 tw-border-t tw-border-edge tw-bg-white/95 tw-px-2 tw-pb-[env(safe-area-inset-bottom)] tw-backdrop-blur-xl min-[901px]:tw-hidden dark:tw-bg-[#101b2d]/95"
+      >
+        {[
+          ['dashboard', 'Today', LayoutDashboard],
+          ['space', 'Space', PanelsTopLeft],
+          ['interview', 'Mock', Mic],
+          ['library', 'Library', BookOpen],
+        ].map(([id, label, Icon]) => (
+          <button
+            key={id}
+            onClick={() => navigate(id)}
+            aria-current={p === id ? 'page' : undefined}
+            className="tw-flex tw-h-[62px] tw-flex-col tw-gap-1 tw-text-[11px] tw-font-medium tw-text-muted aria-[current=page]:tw-text-highlight"
+          >
+            <Icon />
+            {label}
+          </button>
+        ))}
+      </div>
       {modal && (
         <div className="overlay">
           <div role="dialog" aria-modal="true" aria-label="Problem" className="modal">
@@ -461,9 +507,20 @@ function Auth({ api, execute, error, busy, sign, fail }) {
     })
   }
   return (
-    <div className="splash">
-      <form className="panel auth stack" onSubmit={submit}>
-        <Brand />
+    <div className="tw-mx-auto tw-grid tw-min-h-dvh tw-max-w-[1200px] tw-items-center tw-gap-8 tw-p-5 md:tw-grid-cols-[1.18fr_1fr] md:tw-p-10">
+      <div className="nightPanel tw-flex tw-min-h-52 tw-flex-col tw-justify-end tw-p-7 md:tw-min-h-[580px] md:tw-p-12">
+        <div className="tw-mb-auto">
+          <Brand />
+        </div>
+        <h2 className="tw-mt-12 tw-max-w-sm tw-text-4xl tw-font-bold tw-tracking-tight md:tw-text-5xl">
+          Follow your code, step by step.
+        </h2>
+        <p className="tw-mt-4 tw-max-w-sm">
+          Trace a function, revisit a problem or rehearse an interview in your personal workspace.
+        </p>
+      </div>
+      <form className="panel auth stack tw-mx-auto motion-safe:tw-animate-enter" onSubmit={submit}>
+        <span className="kicker">CodePath account</span>
         <h1>{reg ? 'Create your account' : 'Welcome back'}</h1>
         {reg && (
           <label>

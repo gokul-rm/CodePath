@@ -1,3 +1,4 @@
+.nightSky:before,.nightPanel:before{content:'';position:absolute;inset:0;z-index:-1;background:url('./observatory.png') center 80%/cover no-repeat}
 .codeSpace.cinema {
   --ink:#f6f8ff; --dim:#c2cbe1; --muted:#a7b4cf; --lift:#202941; --paper:#11192b; --bg:#0a1021;
   --line:#354058; --accent:#ffbb64; --warm:#ffca82; --active:#44301e;
@@ -21,7 +22,7 @@ body:has(.cinema){overflow:hidden}
 .cinema select:hover {background-color:#ffffff12}
 .cinema option {color:#eef4ff;background:#131b30}
 .nightSky{position:absolute;z-index:-1;inset:0;overflow:hidden;background:linear-gradient(180deg,#05091b 0%,#091435 80%)}
-.nightSky:before {content:'';position:absolute;inset:var(--barH,65px) 0 72px;background:url('./observatory.png') center bottom/100% 100% no-repeat}
+.nightSky:before {content:'';position:absolute;inset:var(--barH,65px) 0 72px;z-index:auto;background-position:center bottom;background-size:100% 100%}
 .nightSky:after {content:'';position:absolute;inset:0;background:linear-gradient(0deg,#03081a 0%,#03081afc 8%,#03081a80 13%,transparent 23%),radial-gradient(ellipse at center,rgba(11,20,47,.19),transparent 76%);pointer-events:none}
 .nightSky i {position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:#d7e9ff;box-shadow:0 0 7px #9dc4ff;animation:twinkle 6s ease-in-out infinite;opacity:.35}
 .meteor {width:125px;height:1px;position:absolute;top:13%;left:80%;background:linear-gradient(to right,#fff,transparent);transform:rotate(-25deg);opacity:0;animation:starTrace 17s 1s ease-out infinite}
